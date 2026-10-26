@@ -13,6 +13,8 @@ namespace Infrastructure.Configurations
     {
         public void Configure(EntityTypeBuilder<Employee> builder)
         {
+            builder.HasIndex(e => e.Email)
+                .IsUnique();
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.FirstName)

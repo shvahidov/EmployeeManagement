@@ -1,11 +1,13 @@
-﻿using Domain.Entities;
+﻿using Application.Interfaces;
+using Domain.Entities;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.Validators;
 
 public class EmployeeValidator : AbstractValidator<Employee>
 {
-    public EmployeeValidator()
+    public EmployeeValidator(IApplicationDbContext context)
     {
         RuleFor(e => e.FirstName)
             .NotEmpty()
@@ -24,8 +26,19 @@ public class EmployeeValidator : AbstractValidator<Employee>
             .WithMessage("Введите Email")
             .EmailAddress()
             .WithMessage("Введите корректный Email")
-            .MaximumLength(254)
-            .WithMessage("Email слишком длинный");
+            .MustAsync(async (employee, email, cancellationToken) =>
+            {
+                if (string.IsNullOrWhiteSpace(email))
+                    return true;
+
+                var normalizedEmail = email.Trim().ToLower();
+
+                return !await context.Employees.AnyAsync(
+                    e => e.Email.ToLower() == normalizedEmail
+                         && e.Id != employee.Id,
+                    cancellationToken);
+            })
+            .WithMessage("Сотрудник с таким Email уже существует");
 
         RuleFor(e => e.Phone)
             .MaximumLength(30)
