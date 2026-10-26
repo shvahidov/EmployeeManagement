@@ -33,8 +33,8 @@ namespace Domain.Entities
 
         public Guid PositionId { get; set; }
 
-        public Department Department { get; set; } = null!;
+        public Department? Department { get; set; } = null!;
 
-        public Position Position { get; set; } = null!;
+        public Position? Position { get; set; } = null!;
     }
 }
