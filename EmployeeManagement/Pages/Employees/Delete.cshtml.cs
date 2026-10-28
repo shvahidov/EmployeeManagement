@@ -1,32 +1,32 @@
-﻿using Infrastructure.Contexts;
+﻿using Application.Features.Employees.DeleteEmployee;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace Presentation.Pages.Employees;
 
 public class DeleteModel : PageModel
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IMediator _mediator;
 
-    public DeleteModel(ApplicationDbContext context)
+    public DeleteModel(IMediator mediator)
     {
-        _context = context;
+        _mediator = mediator;
     }
 
-    public async Task<IActionResult> OnPostDeleteAsync(Guid id)
+    public async Task<IActionResult> OnPostDeleteAsync(
+        Guid id,
+        CancellationToken cancellationToken)
     {
-        var employee = await _context.Employees
-            .FirstOrDefaultAsync(e => e.Id == id);
+        var deleted = await _mediator.Send(
+            new DeleteEmployeeRequest { Id = id },
+            cancellationToken);
 
-        if (employee == null)
+        if (!deleted)
         {
             return NotFound();
         }
 
-        _context.Employees.Remove(employee);
-        await _context.SaveChangesAsync();
-
-        return RedirectToPage("Index");
+        return RedirectToPage("./Index");
     }
 }
