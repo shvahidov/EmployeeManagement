@@ -3,8 +3,12 @@ using Infrastructure.Contexts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
+using Domain.Constants;
+using Microsoft.AspNetCore.Authorization;
+
 namespace Presentation.Pages.Departments;
 
+[Authorize(Roles = UserRoles.Admin)]
 public class CreateModel : PageModel
 {
     private readonly ApplicationDbContext _context;

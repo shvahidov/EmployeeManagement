@@ -1,10 +1,62 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Рабочее пространство";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero-section animate-in">
+    <div class="hero-copy">
+        <p class="eyebrow">Employee management, simplified</p>
+        <h1>Команда под контролем.<br /><span>Без лишней сложности.</span></h1>
+        <p class="hero-description">
+            Единое пространство для сотрудников, отделов, должностей и уровней доступа.
+        </p>
+        <div class="hero-actions">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-page="/Employees/Index" class="btn btn-primary btn-lg">Открыть сотрудников</a>
+            }
+            else
+            {
+                <a asp-page="/Account/Login" class="btn btn-primary btn-lg">Начать работу</a>
+                <a asp-page="/Account/Register" class="btn btn-light btn-lg">Создать аккаунт</a>
+            }
+        </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+        <div class="hero-card card-main">
+            <div class="hero-card-icon">↗</div>
+            <span>Пульс команды</span>
+            <strong>100%</strong>
+            <small>все процессы в одном месте</small>
+        </div>
+        <div class="hero-card card-mini card-mini-one"><span>✓</span> Доступы защищены</div>
+        <div class="hero-card card-mini card-mini-two"><span>✦</span> Быстрый поиск</div>
+        <svg class="hero-lines" viewBox="0 0 500 340" fill="none">
+            <path d="M32 264C89 176 144 226 205 137C266 48 334 180 390 94C432 31 456 68 484 30" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+            <circle cx="205" cy="137" r="9" fill="currentColor" />
+            <circle cx="390" cy="94" r="9" fill="currentColor" />
+        </svg>
+    </div>
+</section>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <section class="quick-links animate-in delay-one">
+        <a asp-page="/Employees/Index" class="quick-link-card">
+            <span class="quick-link-icon">♙</span>
+            <span><strong>Сотрудники</strong><small>Люди и статусы</small></span>
+            <b>→</b>
+        </a>
+        <a asp-page="/Departments/Index" class="quick-link-card">
+            <span class="quick-link-icon">⌘</span>
+            <span><strong>Отделы</strong><small>Структура компании</small></span>
+            <b>→</b>
+        </a>
+        <a asp-page="/Positions/Index" class="quick-link-card">
+            <span class="quick-link-icon">✦</span>
+            <span><strong>Должности</strong><small>Роли в команде</small></span>
+            <b>→</b>
+        </a>
+    </section>
+}

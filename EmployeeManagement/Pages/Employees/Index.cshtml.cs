@@ -1,25 +1,33 @@
 ﻿using Application.Features.Employees;
 using Application.Features.Employees.GetEmployee;
+using Application.Interfaces;
 using Application.Services;
+using Domain.Constants;
 using Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 
 namespace Presentation.Pages.Employees;
 
+[Authorize]
 public class IndexModel : PageModel
 {
     private readonly IMediator _mediator;
     private readonly IEmployeeService _employeeService;
+    private readonly IApplicationDbContext _context;
 
     public IndexModel(
         IMediator mediator,
-        IEmployeeService employeeService)
+        IEmployeeService employeeService,
+        IApplicationDbContext context)
     {
         _mediator = mediator;
         _employeeService = employeeService;
+        _context = context;
     }
 
     public IList<Domain.Entities.Employee> Employees { get; set; } = [];
@@ -54,6 +62,16 @@ public class IndexModel : PageModel
 
     public int TotalEmployees { get; set; }
 
+    public IReadOnlyDictionary<string, string> AccessRolesByEmail { get; private set; }
+        = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    public string? GetAccessRole(string email)
+    {
+        return AccessRolesByEmail.TryGetValue(email, out var role)
+            ? role
+            : null;
+    }
+
     public async Task OnGetAsync(
         CancellationToken cancellationToken)
     {
@@ -76,6 +94,24 @@ public class IndexModel : PageModel
         TotalEmployees = result.TotalEmployees;
         TotalPages = result.TotalPages;
         PageIndex = result.PageIndex;
+
+        if (User.IsInRole(UserRoles.Admin) && Employees.Count > 0)
+        {
+            var employeeEmails = Employees
+                .Select(employee => employee.Email.ToLowerInvariant())
+                .ToArray();
+
+            var accessRoles = await _context.Users
+                .AsNoTracking()
+                .Where(user => employeeEmails.Contains(user.Email))
+                .Select(user => new { user.Email, user.Role })
+                .ToListAsync(cancellationToken);
+
+            AccessRolesByEmail = accessRoles.ToDictionary(
+                item => item.Email,
+                item => item.Role,
+                StringComparer.OrdinalIgnoreCase);
+        }
 
         Departments = new SelectList(
             await _employeeService.GetDepartmentsAsync(

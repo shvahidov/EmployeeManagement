@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,11 +8,20 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EmployeeManagement.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">EmployeeManagement</a>
+<body class="app-body">
+    <div class="background-orb orb-one"></div>
+    <div class="background-orb orb-two"></div>
+    <header class="app-header">
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+            <div class="container app-container">
+                <a class="navbar-brand app-brand" asp-area="" asp-page="/Index">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 19V9m5 10V5m5 14v-7m5 7V3" />
+                        </svg>
+                    </span>
+                    <span>Work<span>Flow</span></span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -20,25 +29,67 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-page="/Index">Главная</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Employees/Index">Сотрудники</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Departments/Index">Отделы</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Positions/Index">Должности</a>
+                            </li>
+                            @if (User.IsInRole(Domain.Constants.UserRoles.Admin))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Admin/Users/Index">Пользователи</a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link user-nav">
+                                    <span class="nav-avatar">@User.Identity?.Name?.Substring(0, 1).ToUpperInvariant()</span>
+                                    <span class="d-none d-xl-inline">@User.Identity.Name</span>
+                                    <span class="nav-role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <form method="post" asp-page="/Account/Logout" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link border-0">Выйти</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Account/Login">Войти</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-sm btn-light app-nav-cta" asp-page="/Account/Register">Регистрация</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="container app-container">
+        <main role="main" class="app-main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - EmployeeManagement - <a asp-area="" asp-page="/Privacy">Privacy</a>
+    <footer class="app-footer">
+        <div class="container app-container">
+            <span>&copy; 2026 WorkFlow</span>
+            <a asp-area="" asp-page="/Privacy">Конфиденциальность</a>
         </div>
     </footer>
 

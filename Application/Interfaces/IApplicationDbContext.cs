@@ -15,6 +15,7 @@ namespace Application.Interfaces
         DbSet<Department> Departments { get; }
 
         DbSet<Position> Positions { get; }
+        DbSet<User> Users { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
