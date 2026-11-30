@@ -1,0 +1,290 @@
+@page
+@model EmployeeManagement.Pages.Admin.Users.IndexModel
+
+@{
+    ViewData["Title"] = "Сотрудники и доступы";
+}
+
+<section class="page-shell animate-in">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Администрирование</p>
+            <h1>Сотрудники и доступы</h1>
+            <p class="page-description">
+                Единый список сотрудников: карточки, роли и уровни доступа.
+            </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <a asp-page="./Create" class="btn btn-primary btn-with-icon">
+                <span aria-hidden="true">+</span> Добавить сотрудника
+            </a>
+            <div class="heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M19 8v6M22 11h-6" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success app-alert" role="status">@success</div>
+    }
+
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="alert alert-danger app-alert" role="alert">@errorMessage</div>
+    }
+
+    <form method="get" class="filter-panel mb-4">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="SearchTerm" class="form-label">Поиск</label>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Имя, фамилия или email" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="DepartmentId" class="form-label">Отдел</label>
+                <select asp-for="DepartmentId"
+                        asp-items="Model.Departments"
+                        class="form-select">
+                    <option value="">Все отделы</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="PositionId" class="form-label">Должность</label>
+                <select asp-for="PositionId"
+                        asp-items="Model.Positions"
+                        class="form-select">
+                    <option value="">Все должности</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label asp-for="Status" class="form-label">Статус</label>
+                <select asp-for="Status"
+                        asp-items="Model.Statuses"
+                        class="form-select">
+                    <option value="">Все статусы</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-actions mt-1">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a asp-page="Index" class="btn btn-light">Сбросить</a>
+        </div>
+    </form>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    @if (Model.Users.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-state-icon">⌕</span>
+            <h2>Сотрудники не найдены</h2>
+            <p>Попробуйте изменить фильтры или добавить первого сотрудника.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive app-table-wrap">
+            <table class="table app-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>
+                            <a asp-page="./Index"
+                               asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-DepartmentId="@Model.DepartmentId"
+                               asp-route-PositionId="@Model.PositionId"
+                               asp-route-Status="@Model.Status"
+                               asp-route-SortOrder="@(Model.SortOrder == "lastName" ? "lastName_desc" : "lastName")"
+                               asp-route-PageIndex="1">
+                                Фамилия
+                                @(Model.SortOrder == "lastName" ? "↑" :
+                                  Model.SortOrder == "lastName_desc" ? "↓" : "")
+                            </a>
+                        </th>
+
+                        <th>
+                            <a asp-page="./Index"
+                               asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-DepartmentId="@Model.DepartmentId"
+                               asp-route-PositionId="@Model.PositionId"
+                               asp-route-Status="@Model.Status"
+                               asp-route-SortOrder="@(Model.SortOrder == "firstName" ? "firstName_desc" : "firstName")"
+                               asp-route-PageIndex="1">
+                                Имя
+                                @(Model.SortOrder == "firstName" ? "↑" :
+                                  Model.SortOrder == "firstName_desc" ? "↓" : "")
+                            </a>
+                        </th>
+
+                        <th>
+                            <a asp-page="./Index"
+                               asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-DepartmentId="@Model.DepartmentId"
+                               asp-route-PositionId="@Model.PositionId"
+                               asp-route-Status="@Model.Status"
+                               asp-route-SortOrder="@(Model.SortOrder == "email" ? "email_desc" : "email")"
+                               asp-route-PageIndex="1">
+                                Email
+                                @(Model.SortOrder == "email" ? "↑" :
+                                  Model.SortOrder == "email_desc" ? "↓" : "")
+                            </a>
+                        </th>
+
+                        <th>Отдел</th>
+                        <th>Должность</th>
+                        <th>Статус</th>
+                        <th>Роль доступа</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        var isCurrentUser = Model.IsCurrentUser(user.Id);
+                        <tr>
+                            <td>
+                                @if (user.HasEmployeeProfile)
+                                {
+                                    @user.LastName
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.HasEmployeeProfile)
+                                {
+                                    @user.FirstName
+                                }
+                                else
+                                {
+                                    <span class="role-badge role-none">Без карточки</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="mailto:@user.Email">@user.Email</a>
+                            </td>
+                            <td>@user.DepartmentName</td>
+                            <td>@user.PositionName</td>
+                            <td>@IndexModel.StatusLabel(user.Status)</td>
+                            <td>
+                                @if (isCurrentUser)
+                                {
+                                    <span class="role-badge @(user.Role == Domain.Constants.UserRoles.Admin ? "role-admin" : "role-user")">
+                                        @IndexModel.RoleLabel(user.Role)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <form method="post"
+                                          asp-page-handler="ChangeRole"
+                                          class="role-editor">
+                                        <input type="hidden"
+                                               name="RoleChange.UserId"
+                                               value="@user.Id" />
+                                        <select name="RoleChange.Role"
+                                                class="form-select form-select-sm">
+                                            @foreach (var role in Domain.Constants.UserRoles.All)
+                                            {
+                                                <option value="@role" selected="@(role == user.Role)">
+                                                    @IndexModel.RoleLabel(role)
+                                                </option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            Сохранить
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                            <td class="text-nowrap">
+                                <a asp-page="./Edit"
+                                   asp-route-id="@user.Id"
+                                   class="btn btn-sm btn-warning">
+                                    Редактировать
+                                </a>
+
+                                @if (!isCurrentUser)
+                                {
+                                    <form method="post"
+                                          asp-page="./Delete"
+                                          asp-page-handler="Delete"
+                                          asp-route-id="@user.Id"
+                                          onsubmit="return confirm('Удалить выбранного пользователя? Вместе с ним будет удалена карточка сотрудника.');"
+                                          class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            Удалить
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-panel d-flex justify-content-between align-items-center mt-3 mb-4 flex-wrap gap-2">
+            <span>
+                Всего пользователей: @Model.TotalUsers
+                | Страница @Model.PageIndex из @Model.TotalPages
+            </span>
+
+            <nav aria-label="Навигация по страницам">
+                <ul class="pagination mb-0">
+                    <li class="page-item">
+                        @if (Model.PageIndex > 1)
+                        {
+                            <a class="page-link"
+                               asp-page="./Index"
+                               asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-DepartmentId="@Model.DepartmentId"
+                               asp-route-PositionId="@Model.PositionId"
+                               asp-route-Status="@Model.Status"
+                               asp-route-SortOrder="@Model.SortOrder"
+                               asp-route-PageIndex="@(Model.PageIndex - 1)">
+                                Назад
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="page-link">Назад</span>
+                        }
+                    </li>
+
+                    <li class="page-item">
+                        @if (Model.PageIndex < Model.TotalPages)
+                        {
+                            <a class="page-link"
+                               asp-page="./Index"
+                               asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-DepartmentId="@Model.DepartmentId"
+                               asp-route-PositionId="@Model.PositionId"
+                               asp-route-Status="@Model.Status"
+                               asp-route-SortOrder="@Model.SortOrder"
+                               asp-route-PageIndex="@(Model.PageIndex + 1)">
+                                Вперёд
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="page-link">Вперёд</span>
+                        }
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</section>

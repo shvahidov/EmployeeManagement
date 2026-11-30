@@ -1,0 +1,49 @@
+@page "{id:guid}"
+@model Presentation.Pages.Departments.EditModel
+
+@{
+    ViewData["Title"] = "Редактировать отдел";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Редактировать отдел</h1>
+
+    <form method="post">
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <input type="hidden" asp-for="Department.Id" />
+
+        <div class="mb-3">
+            <label asp-for="Department.Name" class="form-label">
+                Название отдела
+            </label>
+            <input asp-for="Department.Name"
+                   class="form-control"
+                   required
+                   maxlength="100" />
+            <span asp-validation-for="Department.Name"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Department.Description" class="form-label">
+                Описание
+            </label>
+            <textarea asp-for="Department.Description"
+                      class="form-control"
+                      rows="3"
+                      maxlength="500"></textarea>
+            <span asp-validation-for="Department.Description"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Сохранить изменения
+        </button>
+
+        <a asp-page="Index" class="btn btn-secondary ms-2">
+            Отмена
+        </a>
+    </form>
+</div>

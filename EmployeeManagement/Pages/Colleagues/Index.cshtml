@@ -1,0 +1,90 @@
+@page
+@model Presentation.Pages.Colleagues.IndexModel
+
+@{
+    ViewData["Title"] = "Коллеги";
+}
+
+<section class="page-shell animate-in">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Справочник команды</p>
+            <h1>Коллеги</h1>
+            <p class="page-description">
+                Контакты сотрудников: отдел, должность и статус.
+            </p>
+        </div>
+    </div>
+
+    <form method="get" class="filter-panel mb-4">
+        <div class="row g-3">
+            <div class="col-md-7">
+                <label for="SearchTerm" class="form-label">Поиск</label>
+                <input type="text"
+                       id="SearchTerm"
+                       name="SearchTerm"
+                       value="@Model.SearchTerm"
+                       class="form-control"
+                       placeholder="Имя, фамилия, email или телефон" />
+            </div>
+
+            <div class="col-md-5">
+                <label for="DepartmentId" class="form-label">Отдел</label>
+                <select id="DepartmentId"
+                        name="DepartmentId"
+                        asp-items="Model.Departments"
+                        class="form-select">
+                    <option value="">Все отделы</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-actions mt-1">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a asp-page="Index" class="btn btn-light">Сбросить</a>
+        </div>
+    </form>
+
+    @if (Model.Colleagues.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-state-icon">⌕</span>
+            <h2>Сотрудники не найдены</h2>
+            <p>Попробуйте изменить условия поиска.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive app-table-wrap">
+            <table class="table app-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Сотрудник</th>
+                        <th>Email</th>
+                        <th>Телефон</th>
+                        <th>Отдел</th>
+                        <th>Должность</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var colleague in Model.Colleagues)
+                    {
+                        <tr>
+                            <td>@colleague.FullName</td>
+                            <td>
+                                <a href="mailto:@colleague.Email">
+                                    @colleague.Email
+                                </a>
+                            </td>
+                            <td>@(colleague.Phone ?? "—")</td>
+                            <td>@colleague.DepartmentName</td>
+                            <td>@colleague.PositionName</td>
+                            <td>@Presentation.Pages.Colleagues.IndexModel.StatusLabel(colleague.Status)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

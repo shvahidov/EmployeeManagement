@@ -1,0 +1,133 @@
+@page
+@model EmployeeManagement.Pages.Admin.Users.CreateModel
+
+@{
+    ViewData["Title"] = "Добавить сотрудника";
+}
+
+<section class="page-shell animate-in">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Администрирование</p>
+            <h1>Добавить сотрудника</h1>
+            <p class="page-description">
+                Одна учётная запись содержит и данные для входа, и карточку сотрудника.
+            </p>
+        </div>
+    </div>
+
+    <form method="post" class="profile-card">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="profile-card-heading">
+            <div>
+                <h2>Учётная запись</h2>
+                <p>По этим данным сотрудник будет входить в систему.</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.Email" class="form-label">Email</label>
+                <input asp-for="User.Email" type="email" class="form-control" />
+                <span asp-validation-for="User.Email" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.Password" class="form-label">Пароль</label>
+                <input asp-for="User.Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="User.Password" class="text-danger"></span>
+                <div class="form-text">Не менее 8 символов, буквы и цифры.</div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.Role" class="form-label">Роль доступа</label>
+                <select asp-for="User.Role" asp-items="Model.Roles" class="form-select"></select>
+                <span asp-validation-for="User.Role" class="text-danger"></span>
+                <div class="form-text">По умолчанию — обычный сотрудник.</div>
+            </div>
+        </div>
+
+        <div class="profile-card-heading mt-2">
+            <div>
+                <h2>Карточка сотрудника</h2>
+                <p>Кадровые данные для списка, профиля и статистики.</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.LastName" class="form-label">Фамилия</label>
+                <input asp-for="User.LastName" class="form-control" />
+                <span asp-validation-for="User.LastName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.FirstName" class="form-label">Имя</label>
+                <input asp-for="User.FirstName" class="form-control" />
+                <span asp-validation-for="User.FirstName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.MiddleName" class="form-label">Отчество</label>
+                <input asp-for="User.MiddleName" class="form-control" />
+                <span asp-validation-for="User.MiddleName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.Phone" class="form-label">Телефон</label>
+                <input asp-for="User.Phone" type="tel" class="form-control" />
+                <span asp-validation-for="User.Phone" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.BirthDate" class="form-label">Дата рождения</label>
+                <input asp-for="User.BirthDate" type="date" class="form-control" />
+                <span asp-validation-for="User.BirthDate" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.HireDate" class="form-label">Дата приёма</label>
+                <input asp-for="User.HireDate" type="date" class="form-control" />
+                <span asp-validation-for="User.HireDate" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.Salary" class="form-label">Зарплата</label>
+                <input asp-for="User.Salary" type="number" min="0" step="0.01" class="form-control" />
+                <span asp-validation-for="User.Salary" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.DepartmentId" class="form-label">Отдел</label>
+                <select asp-for="User.DepartmentId" asp-items="Model.Departments" class="form-select">
+                    <option value="">Выберите отдел</option>
+                </select>
+                <span asp-validation-for="User.DepartmentId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.PositionId" class="form-label">Должность</label>
+                <select asp-for="User.PositionId" asp-items="Model.Positions" class="form-select">
+                    <option value="">Выберите должность</option>
+                </select>
+                <span asp-validation-for="User.PositionId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="User.Status" class="form-label">Статус</label>
+                <select asp-for="User.Status" asp-items="Model.Statuses" class="form-select"></select>
+                <span asp-validation-for="User.Status" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a asp-page="./Index" class="btn btn-secondary ms-2">Назад</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

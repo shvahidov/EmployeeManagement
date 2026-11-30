@@ -1,0 +1,153 @@
+@page
+@model Presentation.Pages.Profile.IndexModel
+
+@{
+    ViewData["Title"] = "Мой профиль";
+    var roleClass = Model.Role == Domain.Constants.UserRoles.Admin
+        ? "role-admin"
+        : "role-user";
+}
+
+<section class="page-shell animate-in profile-page">
+    <div class="profile-hero">
+        <span class="profile-avatar" aria-hidden="true">@Model.Initials</span>
+
+        <div class="profile-hero-copy">
+            <p class="eyebrow">Личный кабинет</p>
+            <h1>@Model.DisplayName</h1>
+            <div class="profile-meta">
+                <span>@Model.Email</span>
+                <span class="role-badge @roleClass">@Model.RoleLabel</span>
+            </div>
+        </div>
+
+        <span class="profile-hero-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0 1 16 0" />
+            </svg>
+        </span>
+    </div>
+
+    <div class="profile-card">
+        <div class="profile-card-heading">
+            <div>
+                <h2>Учётная запись</h2>
+                <p>Данные для входа в систему.</p>
+            </div>
+            <span class="profile-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <rect x="3" y="5" width="18" height="14" rx="3" />
+                    <path d="m4 7 8 6 8-6" />
+                </svg>
+            </span>
+        </div>
+
+        <div class="profile-form-grid">
+            <div class="profile-field">
+                <label asp-for="Email">Email</label>
+                <input class="form-control"
+                       value="@Model.Email"
+                       readonly />
+            </div>
+
+            <div class="profile-field">
+                <label>Роль в системе</label>
+                <input class="form-control"
+                       value="@Model.RoleLabel"
+                       readonly />
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Profile is not null)
+    {
+        <div class="profile-card">
+            <div class="profile-card-heading">
+                <div>
+                    <h2>Карточка сотрудника</h2>
+                    <p>Данные, которые видит администратор.</p>
+                </div>
+                <span class="profile-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <rect x="3" y="4" width="18" height="16" rx="3" />
+                        <circle cx="9" cy="10" r="2" />
+                        <path d="M6 16a3 3 0 0 1 6 0M15 9h3M15 13h3" />
+                    </svg>
+                </span>
+            </div>
+
+            <div class="profile-form-grid">
+                <div class="profile-field">
+                    <label>Фамилия</label>
+                    <input class="form-control"
+                           value="@Model.Profile.LastName"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Имя</label>
+                    <input class="form-control"
+                           value="@Model.Profile.FirstName"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Отчество</label>
+                    <input class="form-control"
+                           value="@(string.IsNullOrWhiteSpace(Model.Profile.MiddleName) ? "—" : Model.Profile.MiddleName)"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Телефон</label>
+                    <input class="form-control"
+                           value="@(Model.Profile.Phone ?? "—")"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Отдел</label>
+                    <input class="form-control"
+                           value="@Model.Profile.DepartmentName"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Должность</label>
+                    <input class="form-control"
+                           value="@Model.Profile.PositionName"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Статус</label>
+                    <input class="form-control"
+                           value="@Presentation.Pages.Profile.IndexModel.StatusLabel(Model.Profile.Status)"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Дата рождения</label>
+                    <input class="form-control"
+                           value="@Model.Profile.BirthDate.ToString("dd.MM.yyyy")"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Дата приёма</label>
+                    <input class="form-control"
+                           value="@Model.Profile.HireDate.ToString("dd.MM.yyyy")"
+                           readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label>Зарплата</label>
+                    <input class="form-control"
+                           value="@Model.Profile.Salary.ToString("N0")"
+                           readonly />
+                </div>
+            </div>
+        </div>
+    }
+</section>

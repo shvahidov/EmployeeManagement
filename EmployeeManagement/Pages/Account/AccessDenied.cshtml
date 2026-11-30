@@ -1,0 +1,24 @@
+@page
+@model EmployeeManagement.Pages.Account.AccessDeniedModel
+
+@{
+    ViewData["Title"] = "Недостаточно прав";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7 text-center">
+        <h1 class="h3 text-danger">Недостаточно прав</h1>
+        <p class="text-muted">У вашей учётной записи нет доступа к этой странице.</p>
+        <a asp-page="/Index" class="btn btn-primary">На главную</a>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-page="/Profile/Index" class="btn btn-light ms-2">
+                Мой профиль
+            </a>
+            <a asp-page="/Colleagues/Index" class="btn btn-light ms-2">
+                Коллеги
+            </a>
+        }
+    </div>
+</div>

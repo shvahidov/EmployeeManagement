@@ -1,0 +1,290 @@
+@page
+@model Presentation.Pages.Statistics.IndexModel
+@using System.Text.Json
+@using Presentation.Pages.Statistics
+
+@{
+    ViewData["Title"] = "Статистика";
+
+    var stats = Model.Statistics;
+
+    var departmentLabels = JsonSerializer.Serialize(
+        stats.ByDepartment.Select(item => item.DepartmentName));
+    var departmentValues = JsonSerializer.Serialize(
+        stats.ByDepartment.Select(item => item.EmployeesCount));
+
+    var statusLabels = JsonSerializer.Serialize(
+        stats.ByStatus.Select(item => IndexModel.StatusLabel(item.Status)));
+    var statusValues = JsonSerializer.Serialize(
+        stats.ByStatus.Select(item => item.EmployeesCount));
+
+    var monthLabels = JsonSerializer.Serialize(
+        stats.HiresByMonth.Select(item => IndexModel.MonthLabel(item.Year, item.Month)));
+    var hiresValues = JsonSerializer.Serialize(
+        stats.HiresByMonth.Select(item => item.Hires));
+
+    var positionItems = stats.ByPosition.Take(8).ToList();
+    var positionLabels = JsonSerializer.Serialize(
+        positionItems.Select(item => item.PositionName));
+    var positionValues = JsonSerializer.Serialize(
+        positionItems.Select(item => item.EmployeesCount));
+
+    var firedCount = stats.ByStatus
+        .Where(item => item.Status == Domain.Enums.EmployeeStatus.Fired)
+        .Select(item => item.EmployeesCount)
+        .FirstOrDefault();
+}
+
+<section class="page-shell animate-in">
+
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Аналитика</p>
+            <h1>Статистика</h1>
+            <p class="page-description">
+                Сводные показатели по сотрудникам, отделам и найму за последние 12 месяцев.
+            </p>
+        </div>
+    </div>
+
+    @if (stats.TotalEmployees == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-state-icon">◔</span>
+            <h2>Пока нет данных</h2>
+            <p>Добавьте сотрудников, чтобы увидеть графики и показатели.</p>
+        </div>
+    }
+    else
+    {
+        <div class="stat-grid">
+            <div class="stat-tile" style="--tile-color: #6157e8">
+                <span class="stat-tile-label">Всего сотрудников</span>
+                <strong class="stat-tile-value">@stats.TotalEmployees</strong>
+                <span class="stat-tile-note">в базе компании</span>
+            </div>
+
+            <div class="stat-tile" style="--tile-color: #19c5a7">
+                <span class="stat-tile-label">Работают</span>
+                <strong class="stat-tile-value">@stats.ActiveEmployees</strong>
+                <span class="stat-tile-note">активный статус</span>
+            </div>
+
+            <div class="stat-tile" style="--tile-color: #38bdf8">
+                <span class="stat-tile-label">Отделы</span>
+                <strong class="stat-tile-value">@stats.TotalDepartments</strong>
+                <span class="stat-tile-note">@stats.TotalPositions должностей</span>
+            </div>
+
+            <div class="stat-tile" style="--tile-color: #f6a623">
+                <span class="stat-tile-label">Средняя зарплата</span>
+                <strong class="stat-tile-value">@stats.AverageSalary.ToString("N0")</strong>
+                <span class="stat-tile-note">по всем сотрудникам</span>
+            </div>
+
+            @if (stats.ActivePayroll.HasValue)
+            {
+                <div class="stat-tile" style="--tile-color: #a855f7">
+                    <span class="stat-tile-label">Фонд оплаты</span>
+                    <strong class="stat-tile-value">@stats.ActivePayroll.Value.ToString("N0")</strong>
+                    <span class="stat-tile-note">работающие сотрудники</span>
+                </div>
+            }
+
+            <div class="stat-tile" style="--tile-color: #ef5b7b">
+                <span class="stat-tile-label">Уволены</span>
+                <strong class="stat-tile-value">@firedCount</strong>
+                <span class="stat-tile-note">за всё время</span>
+            </div>
+        </div>
+
+        <div class="chart-grid two">
+            <div class="chart-card">
+                <h2>Сотрудники по отделам</h2>
+                <p class="chart-hint">Доля каждого отдела в общей численности.</p>
+                <div class="chart-box">
+                    <canvas id="departmentChart" aria-label="Сотрудники по отделам" role="img"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Статусы сотрудников</h2>
+                <p class="chart-hint">Сколько человек работает, отдыхает или на больничном.</p>
+                <div class="chart-box">
+                    <canvas id="statusChart" aria-label="Статусы сотрудников" role="img"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-grid mt-3">
+            <div class="chart-card">
+                <h2>Найм по месяцам</h2>
+                <p class="chart-hint">Количество сотрудников, принятых за последние 12 месяцев.</p>
+                <div class="chart-box">
+                    <canvas id="hiresChart" aria-label="Найм по месяцам" role="img"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Топ должностей</h2>
+                <p class="chart-hint">Самые распространённые должности в компании.</p>
+                <div class="chart-box">
+                    <canvas id="positionChart" aria-label="Распределение по должностям" role="img"></canvas>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            if (typeof Chart === 'undefined') {
+                return;
+            }
+
+            Chart.defaults.color = '#6f7b90';
+            Chart.defaults.font.family = 'Inter, "Segoe UI", system-ui, sans-serif';
+            Chart.defaults.font.size = 12;
+
+            const palette = [
+                '#6157e8', '#19c5a7', '#f6a623', '#ef5b7b',
+                '#38bdf8', '#a855f7', '#22c55e', '#94a3b8',
+                '#f97316', '#0ea5e9'
+            ];
+
+            const gridColor = 'rgba(27, 42, 75, .08)';
+            const statusColors = ['#19c5a7', '#38bdf8', '#f6a623', '#ef5b7b'];
+
+            const departmentCanvas = document.getElementById('departmentChart');
+
+            if (departmentCanvas) {
+                new Chart(departmentCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: @Html.Raw(departmentLabels),
+                        datasets: [{
+                            data: @Html.Raw(departmentValues),
+                            backgroundColor: palette,
+                            borderColor: '#ffffff',
+                            borderWidth: 3,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '60%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 12, boxHeight: 12, padding: 14, usePointStyle: true }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const statusCanvas = document.getElementById('statusChart');
+
+            if (statusCanvas) {
+                new Chart(statusCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: @Html.Raw(statusLabels),
+                        datasets: [{
+                            label: 'Сотрудники',
+                            data: @Html.Raw(statusValues),
+                            backgroundColor: statusColors,
+                            borderRadius: 8,
+                            maxBarThickness: 64
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, border: { display: false } },
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 },
+                                grid: { color: gridColor }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const hiresCanvas = document.getElementById('hiresChart');
+
+            if (hiresCanvas) {
+                new Chart(hiresCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: @Html.Raw(monthLabels),
+                        datasets: [{
+                            label: 'Принято на работу',
+                            data: @Html.Raw(hiresValues),
+                            borderColor: '#6157e8',
+                            borderWidth: 3,
+                            backgroundColor: 'rgba(97, 87, 232, .16)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#6157e8',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, border: { display: false } },
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 },
+                                grid: { color: gridColor }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const positionCanvas = document.getElementById('positionChart');
+
+            if (positionCanvas) {
+                new Chart(positionCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: @Html.Raw(positionLabels),
+                        datasets: [{
+                            label: 'Сотрудники',
+                            data: @Html.Raw(positionValues),
+                            backgroundColor: 'rgba(25, 197, 167, .85)',
+                            borderRadius: 8,
+                            maxBarThickness: 24
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 },
+                                grid: { color: gridColor }
+                            },
+                            y: { grid: { display: false }, border: { display: false } }
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+}
