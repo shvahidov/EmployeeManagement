@@ -2,61 +2,132 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Рабочее пространство";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(Domain.Constants.UserRoles.Admin);
 }
 
-<section class="hero-section animate-in">
-    <div class="hero-copy">
-        <p class="eyebrow">Employee management, simplified</p>
-        <h1>Команда под контролем.<br /><span>Без лишней сложности.</span></h1>
-        <p class="hero-description">
-            Единое пространство для сотрудников, отделов, должностей и уровней доступа.
-        </p>
-        <div class="hero-actions">
-            @if (User.Identity?.IsAuthenticated == true)
+@if (!isAuthenticated)
+{
+    <section class="hero-section animate-in">
+        <div class="hero-copy">
+            <p class="eyebrow">Employee management, simplified</p>
+            <h1>Команда под контролем.<br /><span>Без лишней сложности.</span></h1>
+            <p class="hero-description">
+                Единое пространство для сотрудников, отделов, должностей и уровней доступа.
+            </p>
+            <div class="hero-actions">
+                <a asp-page="/Account/Login" class="btn btn-primary btn-lg">Начать работу</a>
+                <a asp-page="/Account/Register" class="btn btn-light btn-lg">Создать аккаунт</a>
+            </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-card card-main">
+                <div class="hero-card-icon">↗</div>
+                <span>Пульс команды</span>
+                <strong>100%</strong>
+                <small>все процессы в одном месте</small>
+            </div>
+            <div class="hero-card card-mini card-mini-one"><span>✓</span> Доступы защищены</div>
+            <div class="hero-card card-mini card-mini-two"><span>✦</span> Быстрый поиск</div>
+            <svg class="hero-lines" viewBox="0 0 500 340" fill="none">
+                <path d="M32 264C89 176 144 226 205 137C266 48 334 180 390 94C432 31 456 68 484 30" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                <circle cx="205" cy="137" r="9" fill="currentColor" />
+                <circle cx="390" cy="94" r="9" fill="currentColor" />
+            </svg>
+        </div>
+    </section>
+}
+else
+{
+    <section class="workspace animate-in">
+        <div class="workspace-head">
+            <div>
+                <p class="eyebrow">Рабочее пространство</p>
+                <h1>Добро пожаловать!</h1>
+                <p class="workspace-description">
+                    Выберите раздел, чтобы продолжить работу.
+                </p>
+            </div>
+            <span class="workspace-badge @(isAdmin ? "role-admin" : "role-user")">
+                @(isAdmin ? "Администратор" : "Сотрудник")
+            </span>
+        </div>
+
+        <nav class="nav-tiles" aria-label="Разделы системы">
+            @if (isAdmin)
             {
-                <a asp-page="/Employees/Index" class="btn btn-primary btn-lg">Открыть сотрудников</a>
+                <a asp-page="/Departments/Index" class="nav-tile">
+                    <span class="nav-tile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M3 21h18M5 21V7l7-4 7 4v14" />
+                            <path d="M9 10h1M9 14h1M14 10h1M14 14h1" />
+                        </svg>
+                    </span>
+                    <span class="nav-tile-copy">
+                        <strong>Отделы</strong>
+                        <small>Структура компании</small>
+                    </span>
+                    <span class="nav-tile-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a asp-page="/Positions/Index" class="nav-tile">
+                    <span class="nav-tile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="3" y="7" width="18" height="13" rx="2" />
+                            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18" />
+                        </svg>
+                    </span>
+                    <span class="nav-tile-copy">
+                        <strong>Должности</strong>
+                        <small>Штатное расписание</small>
+                    </span>
+                    <span class="nav-tile-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a asp-page="/Statistics/Index" class="nav-tile">
+                    <span class="nav-tile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+                        </svg>
+                    </span>
+                    <span class="nav-tile-copy">
+                        <strong>Статистика</strong>
+                        <small>Аналитика по команде</small>
+                    </span>
+                    <span class="nav-tile-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a asp-page="/Admin/Users/Index" class="nav-tile">
+                    <span class="nav-tile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                    </span>
+                    <span class="nav-tile-copy">
+                        <strong>Сотрудники и доступы</strong>
+                        <small>Карточки, роли и уровни доступа</small>
+                    </span>
+                    <span class="nav-tile-arrow" aria-hidden="true">→</span>
+                </a>
             }
             else
             {
-                <a asp-page="/Account/Login" class="btn btn-primary btn-lg">Начать работу</a>
-                <a asp-page="/Account/Register" class="btn btn-light btn-lg">Создать аккаунт</a>
+                <a asp-page="/Colleagues/Index" class="nav-tile">
+                    <span class="nav-tile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    </span>
+                    <span class="nav-tile-copy">
+                        <strong>Коллеги</strong>
+                        <small>Контакты и подразделения команды</small>
+                    </span>
+                    <span class="nav-tile-arrow" aria-hidden="true">→</span>
+                </a>
             }
-        </div>
-    </div>
-    <div class="hero-visual" aria-hidden="true">
-        <div class="hero-card card-main">
-            <div class="hero-card-icon">↗</div>
-            <span>Пульс команды</span>
-            <strong>100%</strong>
-            <small>все процессы в одном месте</small>
-        </div>
-        <div class="hero-card card-mini card-mini-one"><span>✓</span> Доступы защищены</div>
-        <div class="hero-card card-mini card-mini-two"><span>✦</span> Быстрый поиск</div>
-        <svg class="hero-lines" viewBox="0 0 500 340" fill="none">
-            <path d="M32 264C89 176 144 226 205 137C266 48 334 180 390 94C432 31 456 68 484 30" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
-            <circle cx="205" cy="137" r="9" fill="currentColor" />
-            <circle cx="390" cy="94" r="9" fill="currentColor" />
-        </svg>
-    </div>
-</section>
-
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <section class="quick-links animate-in delay-one">
-        <a asp-page="/Employees/Index" class="quick-link-card">
-            <span class="quick-link-icon">♙</span>
-            <span><strong>Сотрудники</strong><small>Люди и статусы</small></span>
-            <b>→</b>
-        </a>
-        <a asp-page="/Departments/Index" class="quick-link-card">
-            <span class="quick-link-icon">⌘</span>
-            <span><strong>Отделы</strong><small>Структура компании</small></span>
-            <b>→</b>
-        </a>
-        <a asp-page="/Positions/Index" class="quick-link-card">
-            <span class="quick-link-icon">✦</span>
-            <span><strong>Должности</strong><small>Роли в команде</small></span>
-            <b>→</b>
-        </a>
+        </nav>
     </section>
 }

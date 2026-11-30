@@ -9,10 +9,12 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace EmployeeManagement.Pages.Account;
 
 [AllowAnonymous]
+[EnableRateLimiting("auth")]
 public class Login : PageModel
 {
     private readonly IMediator _mediator;

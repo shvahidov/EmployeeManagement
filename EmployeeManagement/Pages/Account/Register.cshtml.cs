@@ -10,10 +10,12 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace EmployeeManagement.Pages.Account;
 
 [AllowAnonymous]
+[EnableRateLimiting("auth")]
 public class Register : PageModel
 {
     private readonly IMediator _mediator;
@@ -52,12 +54,19 @@ public class Register : PageModel
             return Page();
         }
 
-        Guid userId;
+        RegisterResult result;
 
         try
         {
-            userId = await _mediator.Send(
-                new RegisterCommand(Input.Email, Input.Password),
+            result = await _mediator.Send(
+                new RegisterCommand(
+                    Input.Email,
+                    Input.Password,
+                    Input.LastName,
+                    Input.FirstName,
+                    Input.MiddleName,
+                    Input.Phone,
+                    Input.BirthDate!.Value),
                 cancellationToken);
         }
         catch (FluentValidation.ValidationException exception)
@@ -76,10 +85,10 @@ public class Register : PageModel
         var email = Input.Email.Trim().ToLowerInvariant();
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, result.Id.ToString()),
             new Claim(ClaimTypes.Name, email),
             new Claim(ClaimTypes.Email, email),
-            new Claim(ClaimTypes.Role, UserRoles.User)
+            new Claim(ClaimTypes.Role, result.Role)
         };
 
         var principal = new ClaimsPrincipal(
@@ -126,5 +135,25 @@ public class Register : PageModel
         [DataType(DataType.Password)]
         [StringLength(100)]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Укажите фамилию.")]
+        [StringLength(100, ErrorMessage = "Фамилия не должна превышать 100 символов.")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Укажите имя.")]
+        [StringLength(100, ErrorMessage = "Имя не должно превышать 100 символов.")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [StringLength(100, ErrorMessage = "Отчество не должно превышать 100 символов.")]
+        public string? MiddleName { get; set; }
+
+        [Required(ErrorMessage = "Укажите телефон.")]
+        [StringLength(30, ErrorMessage = "Телефон не должен превышать 30 символов.")]
+        [RegularExpression(@"^\+?[0-9\s()\-]+$", ErrorMessage = "Укажите корректный номер телефона.")]
+        public string Phone { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Укажите дату рождения.")]
+        [DataType(DataType.Date)]
+        public DateOnly? BirthDate { get; set; }
     }
 }

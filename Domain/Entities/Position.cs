@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Domain.Entities
+﻿namespace Domain.Entities
 {
     public class Position
     {
@@ -14,6 +8,6 @@ namespace Domain.Entities
 
         public string? Description { get; set; }
 
-        public ICollection<Employee> Employees { get; set; } = [];
+        public ICollection<User> Users { get; set; } = [];
     }
 }

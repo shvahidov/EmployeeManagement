@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 namespace Application.Features.Auth.Register;
 
 public class RegisterCommandHandler
-    : IRequestHandler<RegisterCommand, Guid>
+    : IRequestHandler<RegisterCommand, RegisterResult>
 {
     private readonly IApplicationDbContext _context;
     private readonly IPasswordHasher<User> _passwordHasher;
@@ -19,7 +19,7 @@ public class RegisterCommandHandler
         _passwordHasher = passwordHasher;
     }
 
-    public async Task<Guid> Handle(
+    public async Task<RegisterResult> Handle(
         RegisterCommand request,
         CancellationToken cancellationToken)
     {
@@ -38,7 +38,14 @@ public class RegisterCommandHandler
         {
             Id = Guid.NewGuid(),
             Email = email,
-            Role = Domain.Constants.UserRoles.User
+            Role = Domain.Constants.UserRoles.User,
+            LastName = request.LastName.Trim(),
+            FirstName = request.FirstName.Trim(),
+            MiddleName = string.IsNullOrWhiteSpace(request.MiddleName)
+                ? null
+                : request.MiddleName.Trim(),
+            Phone = request.Phone.Trim(),
+            BirthDate = request.BirthDate
         };
 
         user.PasswordHash = _passwordHasher.HashPassword(
@@ -49,6 +56,6 @@ public class RegisterCommandHandler
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return user.Id;
+        return new RegisterResult(user.Id, user.Role);
     }
 }

@@ -1,41 +1,53 @@
-﻿using Domain.Entities;
-using Infrastructure.Contexts;
+using Application.Features.Positions.CreatePosition;
+using Domain.Constants;
+using FluentValidation;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-
-using Domain.Constants;
-using Microsoft.AspNetCore.Authorization;
 
 namespace Presentation.Pages.Positions;
 
 [Authorize(Roles = UserRoles.Admin)]
 public class CreateModel : PageModel
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IMediator _mediator;
 
-    public CreateModel(ApplicationDbContext context)
+    public CreateModel(IMediator mediator)
     {
-        _context = context;
+        _mediator = mediator;
     }
 
     [BindProperty]
-    public Position Position { get; set; } = new();
+    public CreatePositionCommand Position { get; set; } = new();
 
     public void OnGet()
     {
     }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(
+        CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        Position.Id = Guid.NewGuid();
+        try
+        {
+            await _mediator.Send(Position, cancellationToken);
+        }
+        catch (ValidationException exception)
+        {
+            foreach (var error in exception.Errors)
+            {
+                ModelState.AddModelError(
+                    $"Position.{error.PropertyName}",
+                    error.ErrorMessage);
+            }
 
-        _context.Positions.Add(Position);
-        await _context.SaveChangesAsync();
+            return Page();
+        }
 
         return RedirectToPage("Index");
     }

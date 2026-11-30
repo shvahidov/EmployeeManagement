@@ -6,7 +6,7 @@
 }
 
 <div class="row justify-content-center mt-4">
-    <div class="col-md-6 col-lg-5">
+    <div class="col-md-10 col-lg-8 col-xl-7">
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h3 mb-4">Регистрация</h1>
@@ -15,6 +15,41 @@
                     <input type="hidden" asp-for="ReturnUrl" />
 
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Input.LastName" class="form-label">Фамилия</label>
+                            <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Input.FirstName" class="form-label">Имя</label>
+                            <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.MiddleName" class="form-label">Отчество</label>
+                        <input asp-for="Input.MiddleName" class="form-control" autocomplete="additional-name" />
+                        <span asp-validation-for="Input.MiddleName" class="text-danger"></span>
+                        <div class="form-text">Необязательное поле.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Input.Phone" class="form-label">Телефон</label>
+                            <input asp-for="Input.Phone" type="tel" class="form-control" autocomplete="tel" />
+                            <span asp-validation-for="Input.Phone" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Input.BirthDate" class="form-label">Дата рождения</label>
+                            <input asp-for="Input.BirthDate" type="date" class="form-control" autocomplete="bday" />
+                            <span asp-validation-for="Input.BirthDate" class="text-danger"></span>
+                        </div>
+                    </div>
 
                     <div class="mb-3">
                         <label asp-for="Input.Email" class="form-label">Email</label>
@@ -26,6 +61,9 @@
                         <label asp-for="Input.Password" class="form-label">Пароль</label>
                         <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
                         <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        <div class="form-text">
+                            Не менее 8 символов, буквы и цифры.
+                        </div>
                     </div>
 
                     <div class="mb-3">

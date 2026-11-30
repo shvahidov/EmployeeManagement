@@ -1,41 +1,53 @@
-﻿using Domain.Entities;
-using Infrastructure.Contexts;
+using Application.Features.Departments.CreateDepartment;
+using FluentValidation;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-
 using Domain.Constants;
-using Microsoft.AspNetCore.Authorization;
 
 namespace Presentation.Pages.Departments;
 
 [Authorize(Roles = UserRoles.Admin)]
 public class CreateModel : PageModel
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IMediator _mediator;
 
-    public CreateModel(ApplicationDbContext context)
+    public CreateModel(IMediator mediator)
     {
-        _context = context;
+        _mediator = mediator;
     }
 
     [BindProperty]
-    public Department Department { get; set; } = new();
+    public CreateDepartmentCommand Department { get; set; } = new();
 
     public void OnGet()
     {
     }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(
+        CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        Department.Id = Guid.NewGuid();
+        try
+        {
+            await _mediator.Send(Department, cancellationToken);
+        }
+        catch (ValidationException exception)
+        {
+            foreach (var error in exception.Errors)
+            {
+                ModelState.AddModelError(
+                    $"Department.{error.PropertyName}",
+                    error.ErrorMessage);
+            }
 
-        _context.Departments.Add(Department);
-        await _context.SaveChangesAsync();
+            return Page();
+        }
 
         return RedirectToPage("Index");
     }

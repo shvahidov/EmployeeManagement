@@ -3,7 +3,16 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - EmployeeManagement</title>
+    <title>@ViewData["Title"] - WorkFlow</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/apple-touch-icon.png" />
+    <link rel="manifest" href="~/site.webmanifest" />
+    <meta name="theme-color" content="#6157e8" />
+    <meta name="application-name" content="WorkFlow" />
+    <meta name="apple-mobile-web-app-title" content="WorkFlow" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EmployeeManagement.styles.css" asp-append-version="true" />
@@ -33,19 +42,25 @@
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-page="/Employees/Index">Сотрудники</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-page="/Departments/Index">Отделы</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-page="/Positions/Index">Должности</a>
-                            </li>
                             @if (User.IsInRole(Domain.Constants.UserRoles.Admin))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-page="/Admin/Users/Index">Пользователи</a>
+                                    <a class="nav-link" asp-page="/Admin/Users/Index">Сотрудники и доступы</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Departments/Index">Отделы</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Positions/Index">Должности</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Statistics/Index">Статистика</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Colleagues/Index">Коллеги</a>
                                 </li>
                             }
                         }
@@ -54,11 +69,13 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="nav-link user-nav">
+                                <a class="nav-link user-nav"
+                                   asp-page="/Profile/Index"
+                                   title="Мой профиль">
                                     <span class="nav-avatar">@User.Identity?.Name?.Substring(0, 1).ToUpperInvariant()</span>
-                                    <span class="d-none d-xl-inline">@User.Identity.Name</span>
+                                    <span class="d-none d-xl-inline">@User.Identity?.Name</span>
                                     <span class="nav-role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
-                                </span>
+                                </a>
                             </li>
                             <li class="nav-item">
                                 <form method="post" asp-page="/Account/Logout" class="d-inline">

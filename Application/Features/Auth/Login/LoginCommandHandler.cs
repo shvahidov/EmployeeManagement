@@ -27,11 +27,12 @@ public class LoginCommandHandler
         var email = request.Email.Trim().ToLowerInvariant();
 
         var user = await _context.Users
+            .AsNoTracking()
             .FirstOrDefaultAsync(
                 x => x.Email == email,
                 cancellationToken);
 
-        if (user is null)
+        if (user is null || string.IsNullOrEmpty(user.PasswordHash))
             return null;
 
         var result = _passwordHasher.VerifyHashedPassword(
@@ -47,6 +48,8 @@ public class LoginCommandHandler
             user.PasswordHash = _passwordHasher.HashPassword(
                 user,
                 request.Password);
+
+            _context.Users.Update(user);
 
             await _context.SaveChangesAsync(cancellationToken);
         }

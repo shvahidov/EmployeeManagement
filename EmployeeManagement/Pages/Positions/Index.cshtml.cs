@@ -1,30 +1,29 @@
-﻿using Domain.Entities;
-using Infrastructure.Contexts;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-
+using Application.Features.Positions.GetPositions;
+using Domain.Constants;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Presentation.Pages.Positions;
 
-[Authorize]
+[Authorize(Roles = UserRoles.Admin)]
 public class IndexModel : PageModel
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IMediator _mediator;
 
-    public IndexModel(ApplicationDbContext context)
+    public IndexModel(IMediator mediator)
     {
-        _context = context;
+        _mediator = mediator;
     }
 
-    public IList<Position> Positions { get; private set; }
-        = new List<Position>();
+    public IReadOnlyList<PositionListItem> Positions { get; private set; } = [];
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        Positions = await _context.Positions
-            .AsNoTracking()
-            .OrderBy(p => p.Name)
-            .ToListAsync();
+        var response = await _mediator.Send(
+            new GetPositionsQuery(),
+            cancellationToken);
+
+        Positions = response.Positions;
     }
 }

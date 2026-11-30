@@ -12,12 +12,11 @@ namespace Infrastructure.Contexts
         {
         }
 
-        public DbSet<Employee> Employees => Set<Employee>();
+        public DbSet<User> Users => Set<User>();
 
         public DbSet<Department> Departments => Set<Department>();
 
         public DbSet<Position> Positions => Set<Position>();
-        public DbSet<User> Users => Set<User>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

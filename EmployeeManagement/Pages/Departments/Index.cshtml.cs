@@ -1,30 +1,29 @@
-﻿using Domain.Entities;
-using Infrastructure.Contexts;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-
+using Application.Features.Departments.GetDepartments;
+using Domain.Constants;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Presentation.Pages.Departments;
 
-[Authorize]
+[Authorize(Roles = UserRoles.Admin)]
 public class IndexModel : PageModel
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IMediator _mediator;
 
-    public IndexModel(ApplicationDbContext context)
+    public IndexModel(IMediator mediator)
     {
-        _context = context;
+        _mediator = mediator;
     }
 
-    public IList<Department> Departments { get; private set; }
-        = new List<Department>();
+    public IReadOnlyList<DepartmentListItem> Departments { get; private set; } = [];
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        Departments = await _context.Departments
-            .AsNoTracking()
-            .OrderBy(d => d.Name)
-            .ToListAsync();
+        var response = await _mediator.Send(
+            new GetDepartmentsQuery(),
+            cancellationToken);
+
+        Departments = response.Departments;
     }
 }
