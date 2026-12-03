@@ -1,4 +1,4 @@
-﻿namespace Application.Features.Users.Management.UpdateUser;
+namespace Application.Features.Users.Management.UpdateUser;
 
 public class UpdateUserResponse
 {

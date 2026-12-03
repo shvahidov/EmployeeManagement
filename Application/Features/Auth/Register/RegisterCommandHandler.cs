@@ -1,12 +1,13 @@
-﻿using Application.Interfaces;
+using Application.Interfaces;
 using Domain.Entities;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
 namespace Application.Features.Auth.Register;
 
 public class RegisterCommandHandler
-    : IRequestHandler<RegisterCommand, RegisterResult>
+    : IRequestHandler<RegisterCommand, RegisterResponse>
 {
     private readonly IApplicationDbContext _context;
     private readonly IPasswordHasher<User> _passwordHasher;
@@ -19,7 +20,7 @@ public class RegisterCommandHandler
         _passwordHasher = passwordHasher;
     }
 
-    public async Task<RegisterResult> Handle(
+    public async Task<RegisterResponse> Handle(
         RegisterCommand request,
         CancellationToken cancellationToken)
     {
@@ -56,6 +57,6 @@ public class RegisterCommandHandler
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return new RegisterResult(user.Id, user.Role);
+        return new RegisterResponse(user.Id, user.Role);
     }
 }

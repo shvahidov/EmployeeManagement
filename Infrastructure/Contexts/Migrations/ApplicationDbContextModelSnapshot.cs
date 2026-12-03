@@ -118,14 +118,19 @@ namespace Infrastructure.Contexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DepartmentId");
-
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.HasIndex("PositionId");
 
-                    b.ToTable("Users");
+                    b.HasIndex("Status");
+
+                    b.HasIndex("DepartmentId", "Status");
+
+                    b.ToTable("Users", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_Role", "\"Role\" IN ('Admin', 'User')");
+                        });
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>

@@ -25,6 +25,8 @@ Domain / Application / Infrastructure / Presentation и PostgreSQL.
   отделам и должностям, средняя зарплата и фонд оплаты.
 - Адаптивный интерфейс на Bootstrap 5, графики Chart.js, фирменные favicon
   и web app manifest.
+- Светлая и тёмная темы с сохранением выбора в браузере.
+- Серверная пагинация коллег и фильтр «только работающие».
 
 ## Стек
 
@@ -65,9 +67,10 @@ EmployeeManagement/
 | Статистика и фонд оплаты | да | нет |
 
 Защита реализована на уровне папок Razor Pages и атрибутов `[Authorize]`.
-При каждом запросе cookie-аутентификация перечитывает пользователя из БД:
-удалённая учётная запись теряет сессию, изменённая роль применяется сразу.
-Нельзя удалить или понизить последнего администратора.
+Cookie-аутентификация перепроверяет пользователя по БД не на каждом запросе,
+а раз в 5 минут: удалённая учётная запись теряет сессию, а изменённая роль
+применяется с задержкой до TTL. Нельзя удалить или понизить последнего
+администратора.
 
 ## Быстрый старт
 
@@ -128,7 +131,9 @@ dotnet ef database update \
 
 Миграция `MergeEmployeesIntoUsers` переносит данные из старой таблицы
 `Employees` в `Users`, поэтому применять её нужно на резервной копии или после
-бэкапа.
+бэкапа. Миграция `CleanupLegacyEmployeesAndAddConstraints` идемпотентно удаляет
+остатки legacy-таблицы, добавляет check-constraint на `Role` и индексы по
+`Status` и `(DepartmentId, Status)`.
 
 ### 5. Первый администратор
 
@@ -179,7 +184,7 @@ dotnet run --project EmployeeManagement
 
 - пароли хранятся только как хеш `PasswordHasher<User>`;
 - cookie: `HttpOnly`, `SameSite=Lax`, в production — `Secure`;
-- сессия перепроверяется по БД на каждом запросе, role/email claims обновляются;
+- сессия перепроверяется по БД раз в 5 минут, role/email claims обновляются;
 - формы защищены antiforgery-токенами Razor Pages;
 - ограничение попыток входа и регистрации: 10 запросов в минуту на IP;
 - защита от open redirect через `Url.IsLocalUrl`;
@@ -197,8 +202,7 @@ dotnet run --project EmployeeManagement
 - нет журнала аудита действий администраторов;
 - rate limiting привязан к IP и не заменяет account lockout;
 - CSP разрешает inline-скрипты из-за встроенного скрипта статистики;
-- приложение не применяет миграции автоматически при старте;
-- автоматических тестов пока нет.
+- приложение не применяет миграции автоматически при старте.
 
 Для production обязательно задайте сильные пароли, используйте HTTPS,
 ограничьте доступ к БД и не коммитьте реальные секреты.
@@ -230,7 +234,13 @@ EmployeeManagement/
   Extensions/                     DI: auth, rate limiting
   Middleware/                     обработка ошибок, security headers
   Services/                       прогрев БД, bootstrap-администратор
-  wwwroot/                        CSS, JS, Bootstrap, Chart.js, favicon
+  wwwroot/                        CSS, JS, favicon (Bootstrap и Chart.js — CDN с SRI)
+
+Tests/
+  IntegrationTestFactory.cs       WebApplicationFactory + in-memory EF
+  *Tests.cs                       инварианты, страницы, rate limiting
+
+.github/workflows/ci.yml          restore, format, build, test
 ```
 
 ## Основные маршруты
@@ -273,14 +283,21 @@ dotnet list EmployeeManagement/Presentation.csproj package --vulnerable --includ
 
 ## Тестирование
 
-Автоматических тестов в репозитории нет. Перед изменениями рекомендуется
-вручную проверить:
+В репозитории есть проект `Tests` на xUnit. Интеграционные тесты поднимают
+приложение через `WebApplicationFactory` и используют in-memory провайдер EF,
+поэтому отдельная PostgreSQL для них не нужна. Покрыты инварианты:
 
-1. регистрацию с полным профилем и вход;
-2. вход администратора и обычного сотрудника;
-3. создание, редактирование и удаление сотрудника;
-4. смену роли и ограничение доступа к админ-разделам;
-5. отображение статистики и графиков.
+- нельзя удалить или понизить последнего администратора;
+- email уникален при регистрации, создании и редактировании;
+- rate limiting для `/Account/Login` возвращает `429`;
+- страницы входа, регистрации и админ-раздела отвечают ожидаемым образом.
+
+```bash
+dotnet test Tests/Tests.csproj
+```
+
+CI в `.github/workflows/ci.yml` выполняет `dotnet restore`, проверку
+`dotnet format --verify-no-changes`, сборку и тесты.
 
 ## Лицензия
 

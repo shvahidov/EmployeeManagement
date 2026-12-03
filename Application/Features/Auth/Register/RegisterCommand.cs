@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 
 namespace Application.Features.Auth.Register;
 
@@ -9,4 +9,4 @@ public record RegisterCommand(
     string FirstName,
     string? MiddleName,
     string Phone,
-    DateOnly BirthDate) : IRequest<RegisterResult>;
+    DateOnly BirthDate) : IRequest<RegisterResponse>;

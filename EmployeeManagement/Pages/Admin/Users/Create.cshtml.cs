@@ -7,13 +7,13 @@ using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Presentation.Pages;
 
 namespace EmployeeManagement.Pages.Admin.Users;
 
 [Authorize(Roles = UserRoles.Admin)]
-public class CreateModel : PageModel
+public class CreateModel : AppPageModel
 {
     private readonly IMediator _mediator;
 
@@ -23,7 +23,7 @@ public class CreateModel : PageModel
     }
 
     [BindProperty]
-    public new CreateUserRequest User { get; set; } = new();
+    public new CreateUserCommand User { get; set; } = new();
 
     public SelectList Departments { get; private set; } = null!;
 
@@ -56,7 +56,7 @@ public class CreateModel : PageModel
         }
         catch (ValidationException exception)
         {
-            AddErrors(exception);
+            AddValidationErrors(exception, nameof(User));
             await LoadListsAsync(cancellationToken);
             return Page();
         }
@@ -69,16 +69,6 @@ public class CreateModel : PageModel
 
         TempData["Success"] = "Сотрудник добавлен. Он может войти с указанным email и паролем.";
         return RedirectToPage("./Index");
-    }
-
-    private void AddErrors(ValidationException exception)
-    {
-        foreach (var error in exception.Errors)
-        {
-            ModelState.AddModelError(
-                $"User.{error.PropertyName}",
-                error.ErrorMessage);
-        }
     }
 
     private async Task LoadListsAsync(

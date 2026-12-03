@@ -1,6 +1,6 @@
+using Application.Interfaces;
 using Domain.Constants;
 using Domain.Entities;
-using Infrastructure.Contexts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,7 +43,7 @@ public static class AdminBootstrap
             await using var scope = services.CreateAsyncScope();
 
             var context = scope.ServiceProvider
-                .GetRequiredService<ApplicationDbContext>();
+                .GetRequiredService<IApplicationDbContext>();
 
             var passwordHasher = scope.ServiceProvider
                 .GetRequiredService<IPasswordHasher<User>>();

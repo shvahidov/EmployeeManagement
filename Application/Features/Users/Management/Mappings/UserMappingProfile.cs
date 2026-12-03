@@ -1,4 +1,4 @@
-﻿using Application.Features.Users.Management.CreateUser;
+using Application.Features.Users.Management.CreateUser;
 using Application.Features.Users.Management.UpdateUser;
 using AutoMapper;
 using Domain.Entities;
@@ -9,7 +9,7 @@ public class UserMappingProfile : Profile
 {
     public UserMappingProfile()
     {
-        CreateMap<CreateUserRequest, User>()
+        CreateMap<CreateUserCommand, User>()
             .ForMember(
                 destination => destination.Id,
                 options => options.MapFrom(_ => Guid.NewGuid()))
@@ -26,7 +26,7 @@ public class UserMappingProfile : Profile
                 destination => destination.HasEmployeeProfile,
                 options => options.Ignore());
 
-        CreateMap<UpdateUserRequest, User>()
+        CreateMap<UpdateUserCommand, User>()
             .ForMember(
                 destination => destination.Id,
                 options => options.Ignore())
@@ -46,7 +46,7 @@ public class UserMappingProfile : Profile
                 destination => destination.HasEmployeeProfile,
                 options => options.Ignore());
 
-        CreateMap<User, UpdateUserRequest>()
+        CreateMap<User, UpdateUserCommand>()
             .ForMember(
                 destination => destination.NewPassword,
                 options => options.Ignore());

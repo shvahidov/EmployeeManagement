@@ -18,7 +18,7 @@
 
     <form method="get" class="filter-panel mb-4">
         <div class="row g-3">
-            <div class="col-md-7">
+            <div class="col-md-6">
                 <label for="SearchTerm" class="form-label">Поиск</label>
                 <input type="text"
                        id="SearchTerm"
@@ -28,7 +28,7 @@
                        placeholder="Имя, фамилия, email или телефон" />
             </div>
 
-            <div class="col-md-5">
+            <div class="col-md-4">
                 <label for="DepartmentId" class="form-label">Отдел</label>
                 <select id="DepartmentId"
                         name="DepartmentId"
@@ -36,6 +36,20 @@
                         class="form-select">
                     <option value="">Все отделы</option>
                 </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input type="checkbox"
+                           id="OnlyActive"
+                           name="OnlyActive"
+                           value="true"
+                           class="form-check-input"
+                           checked="@Model.OnlyActive" />
+                    <label for="OnlyActive" class="form-check-label">
+                        Только работающие
+                    </label>
+                </div>
             </div>
         </div>
 
@@ -85,6 +99,53 @@
                     }
                 </tbody>
             </table>
+        </div>
+
+        <div class="pagination-panel d-flex justify-content-between align-items-center mt-3 mb-4 flex-wrap gap-2">
+            <span>
+                Всего сотрудников: @Model.TotalColleagues
+                | Страница @Model.PageIndex из @Model.TotalPages
+            </span>
+
+            <nav aria-label="Навигация по страницам">
+                <ul class="pagination mb-0">
+                    <li class="page-item">
+                        @if (Model.PageIndex > 1)
+                        {
+                            <a class="page-link"
+                               asp-page="Index"
+                               asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-DepartmentId="@Model.DepartmentId"
+                               asp-route-OnlyActive="@Model.OnlyActive"
+                               asp-route-PageIndex="@(Model.PageIndex - 1)">
+                                Назад
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="page-link">Назад</span>
+                        }
+                    </li>
+
+                    <li class="page-item">
+                        @if (Model.PageIndex < Model.TotalPages)
+                        {
+                            <a class="page-link"
+                               asp-page="Index"
+                               asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-DepartmentId="@Model.DepartmentId"
+                               asp-route-OnlyActive="@Model.OnlyActive"
+                               asp-route-PageIndex="@(Model.PageIndex + 1)">
+                                Вперёд
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="page-link">Вперёд</span>
+                        }
+                    </li>
+                </ul>
+            </nav>
         </div>
     }
 </section>

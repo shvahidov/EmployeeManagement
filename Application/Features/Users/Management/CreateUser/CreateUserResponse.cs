@@ -1,4 +1,4 @@
-﻿namespace Application.Features.Users.Management.CreateUser;
+namespace Application.Features.Users.Management.CreateUser;
 
 public class CreateUserResponse
 {

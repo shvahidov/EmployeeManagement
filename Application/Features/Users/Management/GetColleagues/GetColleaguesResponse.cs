@@ -14,4 +14,10 @@ public sealed record ColleagueListItem(
 public sealed class GetColleaguesResponse
 {
     public IReadOnlyList<ColleagueListItem> Colleagues { get; init; } = [];
+
+    public int TotalColleagues { get; init; }
+
+    public int TotalPages { get; init; }
+
+    public int PageIndex { get; init; }
 }

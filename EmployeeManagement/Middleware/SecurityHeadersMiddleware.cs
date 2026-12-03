@@ -10,8 +10,8 @@ public sealed class SecurityHeadersMiddleware
         + "form-action 'self'; "
         + "img-src 'self' data:; "
         + "font-src 'self' data:; "
-        + "style-src 'self' 'unsafe-inline'; "
-        + "script-src 'self' 'unsafe-inline'; "
+        + "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+        + "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
         + "connect-src 'self'";
 
     private readonly RequestDelegate _next;

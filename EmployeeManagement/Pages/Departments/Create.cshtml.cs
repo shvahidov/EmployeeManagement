@@ -1,15 +1,15 @@
 using Application.Features.Departments.CreateDepartment;
+using Domain.Constants;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Domain.Constants;
+using Presentation.Pages;
 
 namespace Presentation.Pages.Departments;
 
 [Authorize(Roles = UserRoles.Admin)]
-public class CreateModel : PageModel
+public class CreateModel : AppPageModel
 {
     private readonly IMediator _mediator;
 
@@ -39,12 +39,7 @@ public class CreateModel : PageModel
         }
         catch (ValidationException exception)
         {
-            foreach (var error in exception.Errors)
-            {
-                ModelState.AddModelError(
-                    $"Department.{error.PropertyName}",
-                    error.ErrorMessage);
-            }
+            AddValidationErrors(exception, nameof(Department));
 
             return Page();
         }

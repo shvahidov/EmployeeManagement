@@ -35,8 +35,17 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.Salary)
             .HasPrecision(18, 2);
 
+        builder.ToTable("Users", table =>
+            table.HasCheckConstraint(
+                "CK_Users_Role",
+                "\"Role\" IN ('Admin', 'User')"));
+
         builder.HasIndex(x => x.Email)
             .IsUnique();
+
+        builder.HasIndex(x => x.Status);
+
+        builder.HasIndex(x => new { x.DepartmentId, x.Status });
 
         builder.HasOne(x => x.Department)
             .WithMany(x => x.Users)

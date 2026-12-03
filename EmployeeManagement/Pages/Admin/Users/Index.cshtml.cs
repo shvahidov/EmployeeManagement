@@ -164,7 +164,7 @@ public class IndexModel : PageModel
     private async Task LoadUsersAsync(CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(
-            new GetUsersRequest
+            new GetUsersQuery
             {
                 SearchTerm = SearchTerm,
                 DepartmentId = DepartmentId,

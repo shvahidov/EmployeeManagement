@@ -1,5 +1,3 @@
-﻿using Microsoft.AspNetCore.Mvc.RazorPages;
-
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Application.Features.Auth.Login;
@@ -10,12 +8,13 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Presentation.Pages;
 
 namespace EmployeeManagement.Pages.Account;
 
 [AllowAnonymous]
 [EnableRateLimiting("auth")]
-public class Login : PageModel
+public class Login : AppPageModel
 {
     private readonly IMediator _mediator;
 
@@ -97,14 +96,6 @@ public class Login : PageModel
         return Url.IsLocalUrl(ReturnUrl)
             ? LocalRedirect(ReturnUrl!)
             : RedirectToPage("/Index");
-    }
-
-    private void AddValidationErrors(FluentValidation.ValidationException exception)
-    {
-        foreach (var error in exception.Errors)
-        {
-            ModelState.AddModelError(string.Empty, error.ErrorMessage);
-        }
     }
 
     public class InputModel

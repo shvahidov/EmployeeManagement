@@ -5,12 +5,12 @@ using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using Presentation.Pages;
 
 namespace Presentation.Pages.Positions;
 
 [Authorize(Roles = UserRoles.Admin)]
-public class EditModel : PageModel
+public class EditModel : AppPageModel
 {
     private readonly IMediator _mediator;
 
@@ -62,12 +62,7 @@ public class EditModel : PageModel
         }
         catch (ValidationException exception)
         {
-            foreach (var error in exception.Errors)
-            {
-                ModelState.AddModelError(
-                    $"Position.{error.PropertyName}",
-                    error.ErrorMessage);
-            }
+            AddValidationErrors(exception, nameof(Position));
 
             return Page();
         }

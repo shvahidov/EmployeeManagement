@@ -1,4 +1,4 @@
-﻿using Application.Features.Users.Management.DeleteUser;
+using Application.Features.Users.Management.DeleteUser;
 using Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -24,7 +24,7 @@ public class DeleteModel : PageModel
         try
         {
             var deleted = await _mediator.Send(
-                new DeleteUserRequest { Id = id },
+                new DeleteUserCommand(id),
                 cancellationToken);
 
             if (!deleted)

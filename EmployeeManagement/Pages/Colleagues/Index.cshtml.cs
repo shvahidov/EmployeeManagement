@@ -29,13 +29,33 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)]
     public Guid? DepartmentId { get; set; }
 
+    [BindProperty(SupportsGet = true)]
+    public bool OnlyActive { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public int PageIndex { get; set; } = 1;
+
+    public int PageSize { get; } = 12;
+
+    public int TotalColleagues { get; private set; }
+
+    public int TotalPages { get; private set; }
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         var response = await _mediator.Send(
-            new GetColleaguesQuery(SearchTerm, DepartmentId),
+            new GetColleaguesQuery(
+                SearchTerm,
+                DepartmentId,
+                OnlyActive,
+                PageIndex,
+                PageSize),
             cancellationToken);
 
         Colleagues = response.Colleagues;
+        TotalColleagues = response.TotalColleagues;
+        TotalPages = response.TotalPages;
+        PageIndex = response.PageIndex;
 
         var departments = await _mediator.Send(
             new GetDepartmentsQuery(),

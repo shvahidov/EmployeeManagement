@@ -1,4 +1,4 @@
-using Infrastructure.Contexts;
+using Application.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace Presentation.Services;
@@ -28,7 +28,7 @@ public sealed class StartupWarmup : BackgroundService
 
             await using var scope = _scopeFactory.CreateAsyncScope();
             var context = scope.ServiceProvider
-                .GetRequiredService<ApplicationDbContext>();
+                .GetRequiredService<IApplicationDbContext>();
 
             await context.Users
                 .AsNoTracking()

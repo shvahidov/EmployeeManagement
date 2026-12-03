@@ -1,3 +1,4 @@
+using System.Globalization;
 using Application.Common.Behaviors;
 using Application.Features.Users.Management.CreateUser;
 using Application.Features.Users.Management.GetUsers;
@@ -9,6 +10,7 @@ using FluentValidation;
 using Infrastructure.Contexts;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Presentation.Extensions;
 using Presentation.Middleware;
@@ -46,18 +48,33 @@ builder.Services.AddScoped<IApplicationDbContext>(provider =>
     provider.GetRequiredService<ApplicationDbContext>());
 
 builder.Services.AddMediatR(cfg =>
-    cfg.RegisterServicesFromAssembly(typeof(GetUsers).Assembly));
+    cfg.RegisterServicesFromAssembly(typeof(GetUsersQuery).Assembly));
 
 builder.Services.AddAutoMapper(
     _ => { },
     typeof(UserMappingProfile).Assembly);
 
 builder.Services.AddValidatorsFromAssembly(
-    typeof(CreateUserRequestValidator).Assembly);
+    typeof(CreateUserCommandValidator).Assembly);
 
 builder.Services.AddTransient(
     typeof(IPipelineBehavior<,>),
     typeof(ValidationBehavior<,>));
+
+var russianCulture = (CultureInfo)CultureInfo.GetCultureInfo("ru-RU").Clone();
+
+// HTML <input type="number"> отправляет точку как десятичный
+// разделитель, поэтому принимаем её наравне с русской запятой при
+// разборе форм, сохраняя русские правила отображения чисел и дат.
+russianCulture.NumberFormat.NumberDecimalSeparator = ".";
+russianCulture.NumberFormat.CurrencyDecimalSeparator = ".";
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture(russianCulture);
+    options.SupportedCultures = [russianCulture];
+    options.SupportedUICultures = [russianCulture];
+});
 
 builder.Services.AddAppAuthentication(builder.Environment.IsDevelopment());
 builder.Services.AddAppRateLimiting();
@@ -86,6 +103,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseResponseCompression();
 app.UseStaticFiles();
 app.UseRouting();
@@ -95,3 +113,7 @@ app.UseAuthorization();
 app.MapRazorPages();
 
 app.Run();
+
+public partial class Program
+{
+}

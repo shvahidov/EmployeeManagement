@@ -19,6 +19,9 @@ public class GetColleaguesQueryHandler
         GetColleaguesQuery request,
         CancellationToken cancellationToken)
     {
+        var pageSize = Math.Clamp(request.PageSize, 1, 100);
+        var pageIndex = Math.Max(request.PageIndex, 1);
+
         var query = _context.Users
             .AsNoTracking()
             .Include(user => user.Department)
@@ -32,6 +35,11 @@ public class GetColleaguesQueryHandler
         {
             query = query.Where(
                 user => user.DepartmentId == departmentId);
+        }
+
+        if (request.OnlyActive)
+        {
+            query = query.Where(user => user.Status == EmployeeStatus.Active);
         }
 
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
@@ -48,9 +56,21 @@ public class GetColleaguesQueryHandler
                     && user.Phone.Contains(term)));
         }
 
+        var totalColleagues = await query.CountAsync(cancellationToken);
+
+        var totalPages = (int)Math.Ceiling(
+            totalColleagues / (double)pageSize);
+
+        if (totalPages > 0 && pageIndex > totalPages)
+        {
+            pageIndex = totalPages;
+        }
+
         var users = await query
             .OrderBy(user => user.LastName)
             .ThenBy(user => user.FirstName)
+            .Skip((pageIndex - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
 
         var colleagues = users
@@ -64,7 +84,13 @@ public class GetColleaguesQueryHandler
                 user.Status ?? EmployeeStatus.Active))
             .ToList();
 
-        return new GetColleaguesResponse { Colleagues = colleagues };
+        return new GetColleaguesResponse
+        {
+            Colleagues = colleagues,
+            TotalColleagues = totalColleagues,
+            TotalPages = totalPages,
+            PageIndex = pageIndex
+        };
     }
 
     private static string BuildFullName(Domain.Entities.User user)

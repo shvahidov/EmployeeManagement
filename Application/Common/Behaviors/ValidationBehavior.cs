@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 
 namespace Application.Common.Behaviors;
@@ -38,6 +38,6 @@ public class ValidationBehavior<TRequest, TResponse>
             throw new ValidationException(failures);
         }
 
-        return await next();
+        return await next(cancellationToken);
     }
 }

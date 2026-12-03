@@ -9,13 +9,13 @@ using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Presentation.Pages;
 
 namespace EmployeeManagement.Pages.Admin.Users;
 
 [Authorize(Roles = UserRoles.Admin)]
-public class EditModel : PageModel
+public class EditModel : AppPageModel
 {
     private readonly IMediator _mediator;
     private readonly IMapper _mapper;
@@ -29,7 +29,7 @@ public class EditModel : PageModel
     }
 
     [BindProperty]
-    public new UpdateUserRequest User { get; set; } = new();
+    public new UpdateUserCommand User { get; set; } = new();
 
     public string Role { get; private set; } = UserRoles.User;
 
@@ -44,7 +44,7 @@ public class EditModel : PageModel
         CancellationToken cancellationToken)
     {
         var user = await _mediator.Send(
-            new GetUserByIdRequest { Id = id },
+            new GetUserByIdQuery(id),
             cancellationToken);
 
         if (user is null)
@@ -52,7 +52,7 @@ public class EditModel : PageModel
             return NotFound();
         }
 
-        User = _mapper.Map<UpdateUserRequest>(user);
+        User = _mapper.Map<UpdateUserCommand>(user);
 
         if (user.BirthDate is null)
         {
@@ -87,7 +87,7 @@ public class EditModel : PageModel
         }
         catch (ValidationException exception)
         {
-            AddErrors(exception);
+            AddValidationErrors(exception, nameof(User));
             await LoadOptionsAsync(cancellationToken);
             return Page();
         }
@@ -100,21 +100,11 @@ public class EditModel : PageModel
         return RedirectToPage("./Index");
     }
 
-    private void AddErrors(ValidationException exception)
-    {
-        foreach (var error in exception.Errors)
-        {
-            ModelState.AddModelError(
-                $"User.{error.PropertyName}",
-                error.ErrorMessage);
-        }
-    }
-
     private async Task LoadOptionsAsync(
         CancellationToken cancellationToken)
     {
         var user = await _mediator.Send(
-            new GetUserByIdRequest { Id = User.Id },
+            new GetUserByIdQuery(User.Id),
             cancellationToken);
 
         Role = user?.Role ?? Role;
