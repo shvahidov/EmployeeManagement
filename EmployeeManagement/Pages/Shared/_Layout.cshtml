@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - WorkFlow</title>
-    <script>
+    <script nonce="@ViewContext.HttpContext.Items[Presentation.Middleware.SecurityHeadersMiddleware.CspNonceKey]">
         (function () {
             try {
                 var stored = localStorage.getItem('workflow-theme');
@@ -32,8 +32,17 @@
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
           crossorigin="anonymous" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/statistics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/authentication.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
 </head>
 <body class="app-body">
+    <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+}
     <div class="background-orb orb-one"></div>
     <div class="background-orb orb-two"></div>
     <header class="app-header">
@@ -47,50 +56,62 @@
                     </span>
                     <span>Work<span>Flow</span></span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div class="navbar-tools">
+                    <button type="button"
+                            class="theme-toggle"
+                            data-theme-toggle
+                            aria-label="Переключить тему"
+                            title="Переключить тему">
+                        <span class="theme-toggle-icon" aria-hidden="true">◐</span>
+                    </button>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+                <div class="navbar-collapse collapse justify-content-between" id="navbarSupportedContent">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/Index">Главная</a>
+                            <a class="nav-link @(currentPage == "/Index" ? "active" : "")"
+                               asp-area="" asp-page="/Index"
+                               aria-current="@(currentPage == "/Index" ? "page" : null)">Главная</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             @if (User.IsInRole(Domain.Constants.UserRoles.Admin))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-page="/Admin/Users/Index">Сотрудники и доступы</a>
+                                    <a class="nav-link @(currentPage.StartsWith("/Admin", StringComparison.Ordinal) ? "active" : "")"
+                                       asp-page="/Admin/Users/Index"
+                                       aria-current="@(currentPage.StartsWith("/Admin", StringComparison.Ordinal) ? "page" : null)">Сотрудники и доступы</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-page="/Departments/Index">Отделы</a>
+                                    <a class="nav-link @(currentPage.StartsWith("/Departments", StringComparison.Ordinal) ? "active" : "")"
+                                       asp-page="/Departments/Index"
+                                       aria-current="@(currentPage.StartsWith("/Departments", StringComparison.Ordinal) ? "page" : null)">Отделы</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-page="/Positions/Index">Должности</a>
+                                    <a class="nav-link @(currentPage.StartsWith("/Positions", StringComparison.Ordinal) ? "active" : "")"
+                                       asp-page="/Positions/Index"
+                                       aria-current="@(currentPage.StartsWith("/Positions", StringComparison.Ordinal) ? "page" : null)">Должности</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-page="/Statistics/Index">Статистика</a>
+                                    <a class="nav-link @(currentPage.StartsWith("/Statistics", StringComparison.Ordinal) ? "active" : "")"
+                                       asp-page="/Statistics/Index"
+                                       aria-current="@(currentPage.StartsWith("/Statistics", StringComparison.Ordinal) ? "page" : null)">Статистика</a>
                                 </li>
                             }
                             else
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-page="/Colleagues/Index">Коллеги</a>
+                                    <a class="nav-link @(currentPage.StartsWith("/Colleagues", StringComparison.Ordinal) ? "active" : "")"
+                                       asp-page="/Colleagues/Index"
+                                       aria-current="@(currentPage.StartsWith("/Colleagues", StringComparison.Ordinal) ? "page" : null)">Коллеги</a>
                                 </li>
                             }
                         }
                     </ul>
                     <ul class="navbar-nav align-items-lg-center">
-                        <li class="nav-item">
-                            <button type="button"
-                                    class="theme-toggle"
-                                    data-theme-toggle
-                                    aria-label="Переключить тему"
-                                    title="Переключить тему">
-                                <span class="theme-toggle-icon" aria-hidden="true">◐</span>
-                            </button>
-                        </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
@@ -123,7 +144,7 @@
         </nav>
     </header>
     <div class="container app-container">
-        <main role="main" class="app-main">
+        <main id="main-content" role="main" class="app-main" tabindex="-1">
             @RenderBody()
         </main>
     </div>

@@ -21,7 +21,8 @@ public class IndexModel : PageModel
 
     public IReadOnlyList<ColleagueListItem> Colleagues { get; private set; } = [];
 
-    public SelectList Departments { get; private set; } = null!;
+    public SelectList Departments { get; private set; } =
+        new(Array.Empty<object>(), "Id", "Name");
 
     [BindProperty(SupportsGet = true)]
     public string? SearchTerm { get; set; }

@@ -1,3 +1,5 @@
+using Application.Common.Pagination;
+using Application.Features.Users.Management;
 using Application.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -18,28 +20,13 @@ public class GetUsersQueryHandler
         GetUsersQuery request,
         CancellationToken cancellationToken)
     {
-        var pageSize = Math.Clamp(request.PageSize, 1, 100);
-        var pageIndex = Math.Max(request.PageIndex, 1);
-
         var query = _context.Users
             .AsNoTracking()
             .Include(user => user.Department)
             .Include(user => user.Position)
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(request.SearchTerm))
-        {
-            var term = request.SearchTerm.Trim().ToLower();
-
-            query = query.Where(user =>
-                user.Email.ToLower().Contains(term)
-                || (user.FirstName != null
-                    && user.FirstName.ToLower().Contains(term))
-                || (user.LastName != null
-                    && user.LastName.ToLower().Contains(term))
-                || (user.MiddleName != null
-                    && user.MiddleName.ToLower().Contains(term)));
-        }
+        query = query.SearchByText(request.SearchTerm);
 
         if (request.DepartmentId.HasValue)
         {
@@ -65,14 +52,10 @@ public class GetUsersQueryHandler
         }
 
         var totalUsers = await query.CountAsync(cancellationToken);
-
-        var totalPages = (int)Math.Ceiling(
-            totalUsers / (double)pageSize);
-
-        if (totalPages > 0 && pageIndex > totalPages)
-        {
-            pageIndex = totalPages;
-        }
+        var page = PageWindow.Create(
+            request.PageIndex,
+            request.PageSize,
+            totalUsers);
 
         query = request.SortOrder switch
         {
@@ -110,8 +93,8 @@ public class GetUsersQueryHandler
         };
 
         var users = await query
-            .Skip((pageIndex - 1) * pageSize)
-            .Take(pageSize)
+            .Skip(page.Skip)
+            .Take(page.PageSize)
             .ToListAsync(cancellationToken);
 
         return new GetUsersResponse
@@ -130,8 +113,8 @@ public class GetUsersQueryHandler
                     user.HasEmployeeProfile))
                 .ToList(),
             TotalUsers = totalUsers,
-            TotalPages = totalPages,
-            PageIndex = pageIndex
+            TotalPages = page.TotalPages,
+            PageIndex = page.PageIndex
         };
     }
 }

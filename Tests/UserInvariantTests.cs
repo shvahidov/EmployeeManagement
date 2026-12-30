@@ -1,3 +1,4 @@
+using Application.Features.Auth.Login;
 using Application.Features.Auth.Users;
 using Application.Features.Users.Management.DeleteUser;
 using Domain.Constants;
@@ -11,7 +12,39 @@ namespace Tests;
 public sealed class UserInvariantTests
 {
     [Fact]
-    public async Task LastAdmin_CannotBeDeleted()
+    public async Task FailedLoginAttemptsLockUserForFifteenMinutes()
+    {
+        using var factory = new IntegrationTestFactory();
+
+        var user = await TestData.SeedUserAsync(
+            factory,
+            $"locked-{Guid.NewGuid():N}@test.local");
+
+        using var scope = factory.Services.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var result = await mediator.Send(
+                new LoginCommand(user.Email, "Incorrect1"));
+
+            Assert.Null(result);
+        }
+
+        var context = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        var stored = await context.Users
+            .AsNoTracking()
+            .SingleAsync(item => item.Id == user.Id);
+
+        Assert.Equal(5, stored.FailedLoginAttempts);
+        Assert.True(
+            stored.LockoutEndUtc.HasValue
+            && stored.LockoutEndUtc.Value > DateTimeOffset.UtcNow);
+    }
+    [Fact]
+    public async Task LastAdminCannotBeDeleted()
     {
         using var factory = new IntegrationTestFactory();
 
@@ -35,7 +68,7 @@ public sealed class UserInvariantTests
     }
 
     [Fact]
-    public async Task LastAdmin_CannotBeDemoted()
+    public async Task LastAdminCannotBeDemoted()
     {
         using var factory = new IntegrationTestFactory();
 
@@ -64,7 +97,7 @@ public sealed class UserInvariantTests
     }
 
     [Fact]
-    public async Task Admin_CanBeDemoted_WhenAnotherAdminExists()
+    public async Task AdminCanBeDemotedWhenAnotherAdminExists()
     {
         using var factory = new IntegrationTestFactory();
 

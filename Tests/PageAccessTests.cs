@@ -14,7 +14,7 @@ public sealed class PageAccessTests
     }
 
     [Fact]
-    public async Task HomePage_IsAvailableAnonymously()
+    public async Task HomePageIsAvailableAnonymously()
     {
         using var client = _factory.CreateClient();
 
@@ -27,7 +27,7 @@ public sealed class PageAccessTests
     }
 
     [Fact]
-    public async Task LoginAndRegisterPages_AreAvailableAnonymously()
+    public async Task LoginAndRegisterPagesAreAvailableAnonymously()
     {
         using var client = _factory.CreateClient();
 
@@ -42,7 +42,7 @@ public sealed class PageAccessTests
     }
 
     [Fact]
-    public async Task AdminPages_RedirectAnonymousUsersToLogin()
+    public async Task AdminPagesRedirectAnonymousUsersToLogin()
     {
         using var client = _factory.CreateClient(
             new WebApplicationFactoryClientOptions

@@ -7,6 +7,8 @@ namespace Infrastructure.Contexts.Migrations
     /// <inheritdoc />
     public partial class CleanupLegacyEmployeesAndAddConstraints : Migration
     {
+        private static readonly string[] DepartmentStatusColumns =
+            ["DepartmentId", "Status"];
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -21,7 +23,7 @@ namespace Infrastructure.Contexts.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Users_DepartmentId_Status",
                 table: "Users",
-                columns: new[] { "DepartmentId", "Status" });
+                columns: DepartmentStatusColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_Status",

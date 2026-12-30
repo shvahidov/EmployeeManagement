@@ -1,11 +1,19 @@
 @page
 @model EmployeeManagement.Pages.Admin.Users.IndexModel
+@using EmployeeManagement.Pages.Admin.Users
 
 @{
     ViewData["Title"] = "Сотрудники и доступы";
 }
 
 <section class="page-shell animate-in">
+    <nav aria-label="Хлебные крошки">
+        <ol class="breadcrumb app-breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Index">Главная</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Сотрудники и доступы</li>
+        </ol>
+    </nav>
+
     <div class="page-heading">
         <div>
             <p class="eyebrow">Администрирование</p>
@@ -94,7 +102,7 @@
     }
     else
     {
-        <div class="table-responsive app-table-wrap">
+        <div class="table-responsive app-table-wrap d-none d-md-block">
             <table class="table app-table align-middle mb-0">
                 <thead>
                     <tr>
@@ -151,89 +159,19 @@
                 <tbody>
                     @foreach (var user in Model.Users)
                     {
-                        var isCurrentUser = Model.IsCurrentUser(user.Id);
-                        <tr>
-                            <td>
-                                @if (user.HasEmployeeProfile)
-                                {
-                                    @user.LastName
-                                }
-                                else
-                                {
-                                    <span class="text-muted">—</span>
-                                }
-                            </td>
-                            <td>
-                                @if (user.HasEmployeeProfile)
-                                {
-                                    @user.FirstName
-                                }
-                                else
-                                {
-                                    <span class="role-badge role-none">Без карточки</span>
-                                }
-                            </td>
-                            <td>
-                                <a href="mailto:@user.Email">@user.Email</a>
-                            </td>
-                            <td>@user.DepartmentName</td>
-                            <td>@user.PositionName</td>
-                            <td>@IndexModel.StatusLabel(user.Status)</td>
-                            <td>
-                                @if (isCurrentUser)
-                                {
-                                    <span class="role-badge @(user.Role == Domain.Constants.UserRoles.Admin ? "role-admin" : "role-user")">
-                                        @IndexModel.RoleLabel(user.Role)
-                                    </span>
-                                }
-                                else
-                                {
-                                    <form method="post"
-                                          asp-page-handler="ChangeRole"
-                                          class="role-editor">
-                                        <input type="hidden"
-                                               name="RoleChange.UserId"
-                                               value="@user.Id" />
-                                        <select name="RoleChange.Role"
-                                                class="form-select form-select-sm">
-                                            @foreach (var role in Domain.Constants.UserRoles.All)
-                                            {
-                                                <option value="@role" selected="@(role == user.Role)">
-                                                    @IndexModel.RoleLabel(role)
-                                                </option>
-                                            }
-                                        </select>
-                                        <button type="submit" class="btn btn-sm btn-primary">
-                                            Сохранить
-                                        </button>
-                                    </form>
-                                }
-                            </td>
-                            <td class="text-nowrap">
-                                <a asp-page="./Edit"
-                                   asp-route-id="@user.Id"
-                                   class="btn btn-sm btn-warning">
-                                    Редактировать
-                                </a>
-
-                                @if (!isCurrentUser)
-                                {
-                                    <form method="post"
-                                          asp-page="./Delete"
-                                          asp-page-handler="Delete"
-                                          asp-route-id="@user.Id"
-                                          onsubmit="return confirm('Удалить выбранного пользователя? Вместе с ним будет удалена карточка сотрудника.');"
-                                          class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-danger">
-                                            Удалить
-                                        </button>
-                                    </form>
-                                }
-                            </td>
-                        </tr>
+                        <partial name="_EmployeeTableRow"
+                                 model="@(new EmployeeRowViewModel(user, Model.IsCurrentUser(user.Id)))" />
                     }
                 </tbody>
             </table>
+        </div>
+
+        <div class="employee-mobile-list d-md-none">
+            @foreach (var user in Model.Users)
+            {
+                <partial name="_EmployeeCard"
+                         model="@(new EmployeeRowViewModel(user, Model.IsCurrentUser(user.Id)))" />
+            }
         </div>
 
         <div class="pagination-panel d-flex justify-content-between align-items-center mt-3 mb-4 flex-wrap gap-2">
@@ -263,6 +201,36 @@
                             <span class="page-link">Назад</span>
                         }
                     </li>
+
+                    @{
+                        var startPage = Math.Max(1, Model.PageIndex - 2);
+                        var endPage = Math.Min(Model.TotalPages, startPage + 4);
+                        startPage = Math.Max(1, endPage - 4);
+                    }
+
+                    @for (var pageNumber = startPage; pageNumber <= endPage; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.PageIndex ? "active" : "")"
+                            aria-current="@(pageNumber == Model.PageIndex ? "page" : null)">
+                            @if (pageNumber == Model.PageIndex)
+                            {
+                                <span class="page-link">@pageNumber</span>
+                            }
+                            else
+                            {
+                                <a class="page-link"
+                                   asp-page="./Index"
+                                   asp-route-SearchTerm="@Model.SearchTerm"
+                                   asp-route-DepartmentId="@Model.DepartmentId"
+                                   asp-route-PositionId="@Model.PositionId"
+                                   asp-route-Status="@Model.Status"
+                                   asp-route-SortOrder="@Model.SortOrder"
+                                   asp-route-PageIndex="@pageNumber">
+                                    @pageNumber
+                                </a>
+                            }
+                        </li>
+                    }
 
                     <li class="page-item">
                         @if (Model.PageIndex < Model.TotalPages)

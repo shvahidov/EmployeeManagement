@@ -1,16 +1,15 @@
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface IApplicationDbContext
 {
-    public interface IApplicationDbContext
-    {
-        DbSet<User> Users { get; }
+    DbSet<User> Users { get; }
 
-        DbSet<Department> Departments { get; }
+    DbSet<Department> Departments { get; }
 
-        DbSet<Position> Positions { get; }
+    DbSet<Position> Positions { get; }
 
-        Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
-    }
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

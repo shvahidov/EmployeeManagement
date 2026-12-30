@@ -63,9 +63,21 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>
                 || (descriptor.ServiceType.IsGenericType
                     && descriptor.ServiceType.GetGenericTypeDefinition()
                     == typeof(DbContextOptions<>))
-                || (descriptor.ServiceType.IsGenericType
-                    && descriptor.ServiceType.GetGenericTypeDefinition()
-                        .Namespace == "Microsoft.EntityFrameworkCore.Internal"))
+                || descriptor.ServiceType.FullName?.Contains(
+                    "DbContextOptions",
+                    StringComparison.Ordinal) == true
+                || descriptor.ServiceType.FullName?.Contains(
+                    "DbContextPool",
+                    StringComparison.Ordinal) == true
+                || descriptor.ServiceType.FullName?.Contains(
+                    "ScopedDbContextLease",
+                    StringComparison.Ordinal) == true
+                || descriptor.ImplementationType?.FullName?.Contains(
+                    "DbContextPool",
+                    StringComparison.Ordinal) == true
+                || descriptor.ImplementationType?.FullName?.Contains(
+                    "Npgsql",
+                    StringComparison.Ordinal) == true)
             .ToList();
 
         foreach (var descriptor in descriptors)

@@ -68,9 +68,12 @@ public static class AdminBootstrap
                 context.Users.Add(user);
                 await context.SaveChangesAsync(cancellationToken);
 
-                logger.LogInformation(
-                    "Bootstrap-администратор {Email} создан.",
-                    email);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation(
+                        "Bootstrap-администратор {Email} создан.",
+                        email);
+                }
 
                 return;
             }
@@ -95,9 +98,12 @@ public static class AdminBootstrap
             {
                 await context.SaveChangesAsync(cancellationToken);
 
-                logger.LogInformation(
-                    "Учётная запись {Email} назначена bootstrap-администратором.",
-                    email);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation(
+                        "Учётная запись {Email} назначена bootstrap-администратором.",
+                        email);
+                }
             }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

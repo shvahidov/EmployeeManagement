@@ -4,7 +4,7 @@
 Администратор управляет кадровыми карточками и ролями, обычный сотрудник видит
 только свой профиль и коллег.
 
-Проект построен на **ASP.NET Core 8 Razor Pages** с разделением на слои
+Проект построен на **ASP.NET Core 10 Razor Pages** с разделением на слои
 Domain / Application / Infrastructure / Presentation и PostgreSQL.
 
 ## Возможности
@@ -32,7 +32,7 @@ Domain / Application / Infrastructure / Presentation и PostgreSQL.
 
 | Слой | Технологии |
 | --- | --- |
-| Backend | .NET 8, ASP.NET Core Razor Pages |
+| Backend | .NET 10, ASP.NET Core Razor Pages |
 | Архитектура | CQRS-подобные команды и запросы, MediatR, FluentValidation |
 | Данные | EF Core 8, PostgreSQL, Npgsql |
 | Маппинг | AutoMapper 16.3 |
@@ -67,10 +67,9 @@ EmployeeManagement/
 | Статистика и фонд оплаты | да | нет |
 
 Защита реализована на уровне папок Razor Pages и атрибутов `[Authorize]`.
-Cookie-аутентификация перепроверяет пользователя по БД не на каждом запросе,
-а раз в 5 минут: удалённая учётная запись теряет сессию, а изменённая роль
-применяется с задержкой до TTL. Нельзя удалить или понизить последнего
-администратора.
+Cookie-аутентификация перепроверяет пользователя по БД при каждом запросе:
+удалённая учётная запись теряет сессию, а изменения роли применяются сразу.
+Нельзя удалить или понизить последнего администратора.
 
 ## Быстрый старт
 
@@ -117,7 +116,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
 export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=EmployeeManagementDb;Username=postgres;Password=<password>"
 ```
 
-`appsettings.Development.json` содержит пример локальной строки подключения.
+`appsettings.Development.json` не содержит реальные учётные данные.
 Без настроенной строки приложение завершится с понятной ошибкой при старте.
 
 ### 4. Миграции
@@ -184,7 +183,8 @@ dotnet run --project EmployeeManagement
 
 - пароли хранятся только как хеш `PasswordHasher<User>`;
 - cookie: `HttpOnly`, `SameSite=Lax`, в production — `Secure`;
-- сессия перепроверяется по БД раз в 5 минут, role/email claims обновляются;
+- сессия перепроверяется по БД при каждом запросе, role/email claims обновляются;
+- после пяти неверных паролей аккаунт временно блокируется на 15 минут;
 - формы защищены antiforgery-токенами Razor Pages;
 - ограничение попыток входа и регистрации: 10 запросов в минуту на IP;
 - защита от open redirect через `Url.IsLocalUrl`;
@@ -202,7 +202,9 @@ dotnet run --project EmployeeManagement
 - нет журнала аудита действий администраторов;
 - rate limiting привязан к IP и не заменяет account lockout;
 - CSP разрешает inline-скрипты из-за встроенного скрипта статистики;
-- приложение не применяет миграции автоматически при старте.
+- миграции применяются автоматически при старте только если используется
+  реляционная база данных; для миграций с разъединением legacy-данных
+  всё равно рекомендуется заранее сделать резервную копию.
 
 Для production обязательно задайте сильные пароли, используйте HTTPS,
 ограничьте доступ к БД и не коммитьте реальные секреты.

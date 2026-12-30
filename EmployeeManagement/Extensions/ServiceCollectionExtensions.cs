@@ -1,8 +1,17 @@
 using System.Security.Claims;
 using System.Threading.RateLimiting;
+using Application.Common.Behaviors;
+using Application.Features.Users.Management.CreateUser;
+using Application.Features.Users.Management.GetUsers;
+using Application.Features.Users.Management.Mappings;
 using Application.Interfaces;
+using Domain.Entities;
+using FluentValidation;
+using Infrastructure.Contexts;
+using MediatR;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,10 +19,35 @@ namespace Presentation.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    private const string ValidatedAtClaimType = "wf:validated_at";
+    public static IServiceCollection AddAppDatabase(
+        this IServiceCollection services,
+        string connectionString)
+    {
+        services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+        services.AddDbContextPool<ApplicationDbContext>(options =>
+            options.UseNpgsql(connectionString));
+        services.AddScoped<IApplicationDbContext>(provider =>
+            provider.GetRequiredService<ApplicationDbContext>());
 
-    private static readonly TimeSpan ClaimsRefreshInterval =
-        TimeSpan.FromMinutes(5);
+        return services;
+    }
+
+    public static IServiceCollection AddApplicationFeatures(
+        this IServiceCollection services)
+    {
+        services.AddMediatR(cfg =>
+            cfg.RegisterServicesFromAssembly(typeof(GetUsersQuery).Assembly));
+        services.AddAutoMapper(
+            _ => { },
+            typeof(UserMappingProfile).Assembly);
+        services.AddValidatorsFromAssembly(
+            typeof(CreateUserCommandValidator).Assembly);
+        services.AddTransient(
+            typeof(IPipelineBehavior<,>),
+            typeof(ValidationBehavior<,>));
+
+        return services;
+    }
 
     public static IServiceCollection AddAppAuthentication(
         this IServiceCollection services,
@@ -61,14 +95,6 @@ public static class ServiceCollectionExtensions
             return;
         }
 
-        // Роль и email берутся из БД не на каждый запрос, а раз в
-        // ClaimsRefreshInterval. Удалённая учётная запись всё равно
-        // теряет сессию, а изменения применяются с задержкой до TTL.
-        if (WasValidatedRecently(identity))
-        {
-            return;
-        }
-
         var dbContext = context.HttpContext.RequestServices
             .GetRequiredService<IApplicationDbContext>();
 
@@ -84,26 +110,8 @@ public static class ServiceCollectionExtensions
         ReplaceClaim(identity, ClaimTypes.Name, user.Email);
         ReplaceClaim(identity, ClaimTypes.Email, user.Email);
         ReplaceClaim(identity, ClaimTypes.Role, user.Role);
-        ReplaceClaim(
-            identity,
-            ValidatedAtClaimType,
-            DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString());
 
         context.ShouldRenew = true;
-    }
-
-    private static bool WasValidatedRecently(ClaimsIdentity identity)
-    {
-        var value = identity.FindFirst(ValidatedAtClaimType)?.Value;
-
-        if (!long.TryParse(value, out var unixSeconds))
-        {
-            return false;
-        }
-
-        var validatedAt = DateTimeOffset.FromUnixTimeSeconds(unixSeconds);
-
-        return DateTimeOffset.UtcNow - validatedAt < ClaimsRefreshInterval;
     }
 
     private static void ReplaceClaim(

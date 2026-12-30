@@ -31,3 +31,22 @@
         }
     });
 })();
+
+(function () {
+    'use strict';
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        var submitButton = form.querySelector('[type="submit"]');
+
+        if (!submitButton || submitButton.disabled) {
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.setAttribute('aria-busy', 'true');
+        submitButton.classList.add('is-loading');
+        submitButton.dataset.originalText = submitButton.textContent;
+        submitButton.textContent = 'Сохранение...';
+    }, true);
+})();

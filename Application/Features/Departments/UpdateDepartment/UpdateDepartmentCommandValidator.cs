@@ -36,11 +36,13 @@ public class UpdateDepartmentCommandValidator
         string name,
         CancellationToken cancellationToken)
     {
-        var normalizedName = name.Trim().ToLower();
+        var normalizedName = name.Trim();
 
         return !await _context.Departments.AnyAsync(
             department => department.Id != command.Id
-                          && department.Name.ToLower() == normalizedName,
+                          && department.Name.Equals(
+                              normalizedName,
+                              System.StringComparison.OrdinalIgnoreCase),
             cancellationToken);
     }
 }

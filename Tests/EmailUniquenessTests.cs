@@ -19,7 +19,7 @@ public sealed class EmailUniquenessTests
     }
 
     [Fact]
-    public async Task Registration_RejectsDuplicateEmail()
+    public async Task RegistrationRejectsDuplicateEmail()
     {
         var email = $"duplicate-{Guid.NewGuid():N}@test.local";
         await TestData.SeedUserAsync(_factory, email);
@@ -40,7 +40,7 @@ public sealed class EmailUniquenessTests
     }
 
     [Fact]
-    public async Task CreateUser_ValidationRejectsDuplicateEmail()
+    public async Task CreateUserValidationRejectsDuplicateEmail()
     {
         var email = $"create-{Guid.NewGuid():N}@test.local";
         await TestData.SeedUserAsync(_factory, email);
@@ -72,7 +72,7 @@ public sealed class EmailUniquenessTests
     }
 
     [Fact]
-    public async Task UpdateUser_ValidationRejectsAnotherUsersEmail()
+    public async Task UpdateUserValidationRejectsAnotherUsersEmail()
     {
         var firstEmail = $"first-{Guid.NewGuid():N}@test.local";
         var secondEmail = $"second-{Guid.NewGuid():N}@test.local";

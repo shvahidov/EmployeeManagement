@@ -13,7 +13,7 @@ public sealed class RateLimitingTests
     }
 
     [Fact]
-    public async Task LoginPage_IsRateLimitedPerIp()
+    public async Task LoginPageIsRateLimitedPerIp()
     {
         using var client = _factory.CreateClient();
 

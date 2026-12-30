@@ -1,15 +1,6 @@
 using System.Globalization;
-using Application.Common.Behaviors;
-using Application.Features.Users.Management.CreateUser;
-using Application.Features.Users.Management.GetUsers;
-using Application.Features.Users.Management.Mappings;
-using Application.Interfaces;
 using Domain.Constants;
-using Domain.Entities;
-using FluentValidation;
 using Infrastructure.Contexts;
-using MediatR;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Presentation.Extensions;
@@ -40,26 +31,8 @@ if (string.IsNullOrWhiteSpace(connectionString))
         + "ConnectionStrings__DefaultConnection.");
 }
 
-builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-builder.Services.AddDbContextPool<ApplicationDbContext>(options =>
-    options.UseNpgsql(connectionString));
-
-builder.Services.AddScoped<IApplicationDbContext>(provider =>
-    provider.GetRequiredService<ApplicationDbContext>());
-
-builder.Services.AddMediatR(cfg =>
-    cfg.RegisterServicesFromAssembly(typeof(GetUsersQuery).Assembly));
-
-builder.Services.AddAutoMapper(
-    _ => { },
-    typeof(UserMappingProfile).Assembly);
-
-builder.Services.AddValidatorsFromAssembly(
-    typeof(CreateUserCommandValidator).Assembly);
-
-builder.Services.AddTransient(
-    typeof(IPipelineBehavior<,>),
-    typeof(ValidationBehavior<,>));
+builder.Services.AddAppDatabase(connectionString);
+builder.Services.AddApplicationFeatures();
 
 var russianCulture = (CultureInfo)CultureInfo.GetCultureInfo("ru-RU").Clone();
 
@@ -88,6 +61,17 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
+
+await using (var migrationScope = app.Services.CreateAsyncScope())
+{
+    var dbContext = migrationScope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    if (dbContext.Database.IsRelational())
+    {
+        await dbContext.Database.MigrateAsync();
+    }
+}
 
 await AdminBootstrap.SeedAsync(
     app.Services,

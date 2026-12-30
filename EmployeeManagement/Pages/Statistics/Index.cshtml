@@ -1,6 +1,5 @@
 @page
 @model Presentation.Pages.Statistics.IndexModel
-@using System.Text.Json
 @using Presentation.Pages.Statistics
 
 @{
@@ -8,31 +7,6 @@
 
     var stats = Model.Statistics;
 
-    var departmentLabels = JsonSerializer.Serialize(
-        stats.ByDepartment.Select(item => item.DepartmentName));
-    var departmentValues = JsonSerializer.Serialize(
-        stats.ByDepartment.Select(item => item.EmployeesCount));
-
-    var statusLabels = JsonSerializer.Serialize(
-        stats.ByStatus.Select(item => IndexModel.StatusLabel(item.Status)));
-    var statusValues = JsonSerializer.Serialize(
-        stats.ByStatus.Select(item => item.EmployeesCount));
-
-    var monthLabels = JsonSerializer.Serialize(
-        stats.HiresByMonth.Select(item => IndexModel.MonthLabel(item.Year, item.Month)));
-    var hiresValues = JsonSerializer.Serialize(
-        stats.HiresByMonth.Select(item => item.Hires));
-
-    var positionItems = stats.ByPosition.Take(8).ToList();
-    var positionLabels = JsonSerializer.Serialize(
-        positionItems.Select(item => item.PositionName));
-    var positionValues = JsonSerializer.Serialize(
-        positionItems.Select(item => item.EmployeesCount));
-
-    var firedCount = stats.ByStatus
-        .Where(item => item.Status == Domain.Enums.EmployeeStatus.Fired)
-        .Select(item => item.EmployeesCount)
-        .FirstOrDefault();
 }
 
 <section class="page-shell animate-in">
@@ -58,25 +32,25 @@
     else
     {
         <div class="stat-grid">
-            <div class="stat-tile" style="--tile-color: #6157e8">
+            <div class="stat-tile stat-tile-purple">
                 <span class="stat-tile-label">Всего сотрудников</span>
                 <strong class="stat-tile-value">@stats.TotalEmployees</strong>
                 <span class="stat-tile-note">в базе компании</span>
             </div>
 
-            <div class="stat-tile" style="--tile-color: #19c5a7">
+            <div class="stat-tile stat-tile-green">
                 <span class="stat-tile-label">Работают</span>
                 <strong class="stat-tile-value">@stats.ActiveEmployees</strong>
                 <span class="stat-tile-note">активный статус</span>
             </div>
 
-            <div class="stat-tile" style="--tile-color: #38bdf8">
+            <div class="stat-tile stat-tile-blue">
                 <span class="stat-tile-label">Отделы</span>
                 <strong class="stat-tile-value">@stats.TotalDepartments</strong>
                 <span class="stat-tile-note">@stats.TotalPositions должностей</span>
             </div>
 
-            <div class="stat-tile" style="--tile-color: #f6a623">
+            <div class="stat-tile stat-tile-orange">
                 <span class="stat-tile-label">Средняя зарплата</span>
                 <strong class="stat-tile-value">@stats.AverageSalary.ToString("N0")</strong>
                 <span class="stat-tile-note">по всем сотрудникам</span>
@@ -84,16 +58,16 @@
 
             @if (stats.ActivePayroll.HasValue)
             {
-                <div class="stat-tile" style="--tile-color: #a855f7">
+                <div class="stat-tile stat-tile-violet">
                     <span class="stat-tile-label">Фонд оплаты</span>
                     <strong class="stat-tile-value">@stats.ActivePayroll.Value.ToString("N0")</strong>
                     <span class="stat-tile-note">работающие сотрудники</span>
                 </div>
             }
 
-            <div class="stat-tile" style="--tile-color: #ef5b7b">
+            <div class="stat-tile stat-tile-pink">
                 <span class="stat-tile-label">Уволены</span>
-                <strong class="stat-tile-value">@firedCount</strong>
+                <strong class="stat-tile-value">@Model.FiredCount</strong>
                 <span class="stat-tile-note">за всё время</span>
             </div>
         </div>
@@ -125,6 +99,52 @@
                 </div>
             </div>
 
+            <details class="chart-data-panel">
+                <summary>Показать таблицы данных графиков</summary>
+                <div class="chart-data-grid">
+                    <table>
+                        <caption>Сотрудники по отделам</caption>
+                        <thead><tr><th>Отдел</th><th>Сотрудников</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in stats.ByDepartment)
+                        {
+                            <tr><th>@item.DepartmentName</th><td>@item.EmployeesCount</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                    <table>
+                        <caption>Статусы сотрудников</caption>
+                        <thead><tr><th>Статус</th><th>Сотрудников</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in stats.ByStatus)
+                        {
+                            <tr><th>@IndexModel.StatusLabel(item.Status)</th><td>@item.EmployeesCount</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                    <table>
+                        <caption>Найм по месяцам</caption>
+                        <thead><tr><th>Месяц</th><th>Принято</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in stats.HiresByMonth)
+                        {
+                            <tr><th>@IndexModel.MonthLabel(item.Year, item.Month)</th><td>@item.Hires</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                    <table>
+                        <caption>Распределение по должностям</caption>
+                        <thead><tr><th>Должность</th><th>Сотрудников</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in Model.TopPositions)
+                        {
+                            <tr><th>@item.PositionName</th><td>@item.EmployeesCount</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+
             <div class="chart-card">
                 <h2>Топ должностей</h2>
                 <p class="chart-hint">Самые распространённые должности в компании.</p>
@@ -140,153 +160,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
             integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"
             crossorigin="anonymous"></script>
-    <script>
-        (function () {
-            if (typeof Chart === 'undefined') {
-                return;
-            }
-
-            Chart.defaults.color = '#6f7b90';
-            Chart.defaults.font.family = 'Inter, "Segoe UI", system-ui, sans-serif';
-            Chart.defaults.font.size = 12;
-
-            const palette = [
-                '#6157e8', '#19c5a7', '#f6a623', '#ef5b7b',
-                '#38bdf8', '#a855f7', '#22c55e', '#94a3b8',
-                '#f97316', '#0ea5e9'
-            ];
-
-            const gridColor = 'rgba(27, 42, 75, .08)';
-            const statusColors = ['#19c5a7', '#38bdf8', '#f6a623', '#ef5b7b'];
-
-            const departmentCanvas = document.getElementById('departmentChart');
-
-            if (departmentCanvas) {
-                new Chart(departmentCanvas, {
-                    type: 'doughnut',
-                    data: {
-                        labels: @Html.Raw(departmentLabels),
-                        datasets: [{
-                            data: @Html.Raw(departmentValues),
-                            backgroundColor: palette,
-                            borderColor: '#ffffff',
-                            borderWidth: 3,
-                            hoverOffset: 10
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '60%',
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: { boxWidth: 12, boxHeight: 12, padding: 14, usePointStyle: true }
-                            }
-                        }
-                    }
-                });
-            }
-
-            const statusCanvas = document.getElementById('statusChart');
-
-            if (statusCanvas) {
-                new Chart(statusCanvas, {
-                    type: 'bar',
-                    data: {
-                        labels: @Html.Raw(statusLabels),
-                        datasets: [{
-                            label: 'Сотрудники',
-                            data: @Html.Raw(statusValues),
-                            backgroundColor: statusColors,
-                            borderRadius: 8,
-                            maxBarThickness: 64
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                            x: { grid: { display: false }, border: { display: false } },
-                            y: {
-                                beginAtZero: true,
-                                ticks: { precision: 0 },
-                                grid: { color: gridColor }
-                            }
-                        }
-                    }
-                });
-            }
-
-            const hiresCanvas = document.getElementById('hiresChart');
-
-            if (hiresCanvas) {
-                new Chart(hiresCanvas, {
-                    type: 'line',
-                    data: {
-                        labels: @Html.Raw(monthLabels),
-                        datasets: [{
-                            label: 'Принято на работу',
-                            data: @Html.Raw(hiresValues),
-                            borderColor: '#6157e8',
-                            borderWidth: 3,
-                            backgroundColor: 'rgba(97, 87, 232, .16)',
-                            fill: true,
-                            tension: 0.35,
-                            pointRadius: 4,
-                            pointBackgroundColor: '#6157e8',
-                            pointBorderColor: '#ffffff',
-                            pointBorderWidth: 2
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                            x: { grid: { display: false }, border: { display: false } },
-                            y: {
-                                beginAtZero: true,
-                                ticks: { precision: 0 },
-                                grid: { color: gridColor }
-                            }
-                        }
-                    }
-                });
-            }
-
-            const positionCanvas = document.getElementById('positionChart');
-
-            if (positionCanvas) {
-                new Chart(positionCanvas, {
-                    type: 'bar',
-                    data: {
-                        labels: @Html.Raw(positionLabels),
-                        datasets: [{
-                            label: 'Сотрудники',
-                            data: @Html.Raw(positionValues),
-                            backgroundColor: 'rgba(25, 197, 167, .85)',
-                            borderRadius: 8,
-                            maxBarThickness: 24
-                        }]
-                    },
-                    options: {
-                        indexAxis: 'y',
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                            x: {
-                                beginAtZero: true,
-                                ticks: { precision: 0 },
-                                grid: { color: gridColor }
-                            },
-                            y: { grid: { display: false }, border: { display: false } }
-                        }
-                    }
-                });
-            }
-        })();
-    </script>
+    <script type="application/json"
+            id="statistics-chart-data"
+            nonce="@ViewContext.HttpContext.Items[Presentation.Middleware.SecurityHeadersMiddleware.CspNonceKey]">@Html.Raw(Model.ChartDataJson)</script>
+    <script src="~/js/statistics.js" asp-append-version="true"></script>
 }

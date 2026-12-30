@@ -11,6 +11,10 @@ public class User
 
     public string PasswordHash { get; set; } = string.Empty;
 
+    public int FailedLoginAttempts { get; set; }
+
+    public DateTimeOffset? LockoutEndUtc { get; set; }
+
     public string Role { get; set; } = UserRoles.User;
 
     // Карточка сотрудника. У самостоятельно зарегистрированных

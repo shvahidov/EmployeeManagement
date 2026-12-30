@@ -36,11 +36,13 @@ public class UpdatePositionCommandValidator
         string name,
         CancellationToken cancellationToken)
     {
-        var normalizedName = name.Trim().ToLower();
+        var normalizedName = name.Trim();
 
         return !await _context.Positions.AnyAsync(
             position => position.Id != command.Id
-                        && position.Name.ToLower() == normalizedName,
+                        && position.Name.Equals(
+                            normalizedName,
+                            System.StringComparison.OrdinalIgnoreCase),
             cancellationToken);
     }
 }

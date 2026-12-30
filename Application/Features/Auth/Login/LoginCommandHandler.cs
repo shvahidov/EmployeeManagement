@@ -9,6 +9,10 @@ namespace Application.Features.Auth.Login;
 public class LoginCommandHandler
     : IRequestHandler<LoginCommand, AuthenticatedUser?>
 {
+    private const int MaxFailedAttempts = 5;
+    private static readonly TimeSpan LockoutDuration =
+        TimeSpan.FromMinutes(15);
+
     private readonly IApplicationDbContext _context;
     private readonly IPasswordHasher<User> _passwordHasher;
 
@@ -27,13 +31,21 @@ public class LoginCommandHandler
         var email = request.Email.Trim().ToLowerInvariant();
 
         var user = await _context.Users
-            .AsNoTracking()
             .FirstOrDefaultAsync(
-                x => x.Email == email,
+                account => account.Email == email,
                 cancellationToken);
 
         if (user is null || string.IsNullOrEmpty(user.PasswordHash))
+        {
             return null;
+        }
+
+        var now = DateTimeOffset.UtcNow;
+
+        if (IsLockedOut(user, now))
+        {
+            return null;
+        }
 
         var result = _passwordHasher.VerifyHashedPassword(
             user,
@@ -41,22 +53,55 @@ public class LoginCommandHandler
             request.Password);
 
         if (result == PasswordVerificationResult.Failed)
+        {
+            RecordFailedAttempt(user, now);
+            await _context.SaveChangesAsync(cancellationToken);
             return null;
+        }
+
+        user.FailedLoginAttempts = 0;
+        user.LockoutEndUtc = null;
 
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
         {
             user.PasswordHash = _passwordHasher.HashPassword(
                 user,
                 request.Password);
-
-            _context.Users.Update(user);
-
-            await _context.SaveChangesAsync(cancellationToken);
         }
+
+        await _context.SaveChangesAsync(cancellationToken);
 
         return new AuthenticatedUser(
             user.Id,
             user.Email,
             user.Role);
+    }
+
+    private static bool IsLockedOut(User user, DateTimeOffset now)
+    {
+        if (user.LockoutEndUtc is not DateTimeOffset lockoutEnd)
+        {
+            return false;
+        }
+
+        if (lockoutEnd > now)
+        {
+            return true;
+        }
+
+        user.LockoutEndUtc = null;
+        user.FailedLoginAttempts = 0;
+
+        return false;
+    }
+
+    private static void RecordFailedAttempt(User user, DateTimeOffset now)
+    {
+        user.FailedLoginAttempts++;
+
+        if (user.FailedLoginAttempts >= MaxFailedAttempts)
+        {
+            user.LockoutEndUtc = now.Add(LockoutDuration);
+        }
     }
 }

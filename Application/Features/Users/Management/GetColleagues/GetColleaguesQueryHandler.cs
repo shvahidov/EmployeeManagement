@@ -1,3 +1,5 @@
+using Application.Common.Pagination;
+using Application.Features.Users.Management;
 using Application.Interfaces;
 using Domain.Enums;
 using MediatR;
@@ -19,9 +21,6 @@ public class GetColleaguesQueryHandler
         GetColleaguesQuery request,
         CancellationToken cancellationToken)
     {
-        var pageSize = Math.Clamp(request.PageSize, 1, 100);
-        var pageIndex = Math.Max(request.PageIndex, 1);
-
         var query = _context.Users
             .AsNoTracking()
             .Include(user => user.Department)
@@ -42,35 +41,19 @@ public class GetColleaguesQueryHandler
             query = query.Where(user => user.Status == EmployeeStatus.Active);
         }
 
-        if (!string.IsNullOrWhiteSpace(request.SearchTerm))
-        {
-            var term = request.SearchTerm.Trim().ToLower();
-
-            query = query.Where(user =>
-                user.FirstName!.ToLower().Contains(term)
-                || user.LastName!.ToLower().Contains(term)
-                || (user.MiddleName != null
-                    && user.MiddleName.ToLower().Contains(term))
-                || user.Email.Contains(term)
-                || (user.Phone != null
-                    && user.Phone.Contains(term)));
-        }
+        query = query.SearchByText(request.SearchTerm, includePhone: true);
 
         var totalColleagues = await query.CountAsync(cancellationToken);
-
-        var totalPages = (int)Math.Ceiling(
-            totalColleagues / (double)pageSize);
-
-        if (totalPages > 0 && pageIndex > totalPages)
-        {
-            pageIndex = totalPages;
-        }
+        var page = PageWindow.Create(
+            request.PageIndex,
+            request.PageSize,
+            totalColleagues);
 
         var users = await query
             .OrderBy(user => user.LastName)
             .ThenBy(user => user.FirstName)
-            .Skip((pageIndex - 1) * pageSize)
-            .Take(pageSize)
+            .Skip(page.Skip)
+            .Take(page.PageSize)
             .ToListAsync(cancellationToken);
 
         var colleagues = users
@@ -88,8 +71,8 @@ public class GetColleaguesQueryHandler
         {
             Colleagues = colleagues,
             TotalColleagues = totalColleagues,
-            TotalPages = totalPages,
-            PageIndex = pageIndex
+            TotalPages = page.TotalPages,
+            PageIndex = page.PageIndex
         };
     }
 

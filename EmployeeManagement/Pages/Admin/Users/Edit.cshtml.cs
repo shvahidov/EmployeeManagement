@@ -33,9 +33,11 @@ public class EditModel : AppPageModel
 
     public string Role { get; private set; } = UserRoles.User;
 
-    public SelectList Departments { get; private set; } = null!;
+    public SelectList Departments { get; private set; } =
+        new(Array.Empty<object>(), "Id", "Name");
 
-    public SelectList Positions { get; private set; } = null!;
+    public SelectList Positions { get; private set; } =
+        new(Array.Empty<object>(), "Id", "Name");
 
     public List<SelectListItem> Statuses { get; private set; } = [];
 

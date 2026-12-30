@@ -32,10 +32,12 @@ public class CreatePositionCommandValidator
         string name,
         CancellationToken cancellationToken)
     {
-        var normalizedName = name.Trim().ToLower();
+        var normalizedName = name.Trim();
 
         return !await _context.Positions.AnyAsync(
-            position => position.Name.ToLower() == normalizedName,
+            position => position.Name.Equals(
+                normalizedName,
+                System.StringComparison.OrdinalIgnoreCase),
             cancellationToken);
     }
 }
